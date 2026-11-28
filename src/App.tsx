@@ -12,9 +12,9 @@ const faqs = [
 ]
 
 const frames = [
-  { name: 'Peachy Day', tag: 'SOFT & SWEET', tone: 'peach', count: '03 FRAME' },
-  { name: 'Midnight Pop', tag: 'BOLD & PLAYFUL', tone: 'midnight', count: '04 FRAME' },
-  { name: 'Sunday Club', tag: 'WARM & COZY', tone: 'yellow', count: '02 FRAME' },
+  { name: 'Color Rush', tag: 'BOLD & ENERGETIC', tone: 'color', count: '03 FRAME' },
+  { name: 'Afterglow', tag: 'WARM & EDITORIAL', tone: 'afterglow', count: '04 FRAME' },
+  { name: 'Studio Pop', tag: 'MODERN & STYLISH', tone: 'studio', count: '02 FRAME' },
 ]
 
 function Brand() {
@@ -31,7 +31,7 @@ function App() {
   const [countdown, setCountdown] = useState(0)
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null)
   const [stripLayout, setStripLayout] = useState<'classic' | 'grid'>('classic')
-  const [selectedFrame, setSelectedFrame] = useState('peach')
+  const [selectedFrame, setSelectedFrame] = useState('color')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const cameraRequestRef = useRef(0)
@@ -145,11 +145,11 @@ function App() {
     const gap = 20
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const palette = selectedFrame === 'midnight'
-      ? { bg: '#202943', ink: '#fff8ef', accent: '#e98979', card: '#fff8ef' }
-      : selectedFrame === 'yellow'
-        ? { bg: '#f0dfad', ink: '#202943', accent: '#d87962', card: '#fffaf0' }
-        : { bg: '#f4d9cf', ink: '#202943', accent: '#d87962', card: '#fffaf7' }
+    const palette = selectedFrame === 'afterglow'
+      ? { bg: '#F04C79', ink: '#371A3D', accent: '#FFB05C', card: '#FFF3E8' }
+      : selectedFrame === 'studio'
+        ? { bg: '#C9B8F4', ink: '#182B58', accent: '#D6FF4F', card: '#F5F1FF' }
+        : { bg: '#172AEB', ink: '#F7F4EC', accent: '#D8FF3E', card: '#FFF7EE' }
 
     const images = await Promise.all(photos.map(src => new Promise<HTMLImageElement | null>(resolve => {
       const image = new Image()
@@ -303,7 +303,7 @@ function App() {
         <div className="container">
           <div className="section-heading"><div><div className="eyebrow">FIND YOUR FRAME</div><h2>A little frame<br />for <em>every feeling.</em></h2></div><p>Setiap momen punya warna sendiri. Temukan gaya yang paling kamu banget.</p></div>
           <div className="template-grid">{frames.map((frame, i) => <article className={`template-card template-${frame.tone}`} key={frame.name}><div className="template-art"><div className="mini-strip"><div className="mini-shot shot-a" /><div className="mini-shot shot-b" /><div className="mini-shot shot-c" /></div><span className="template-stamp">{i === 0 ? '✳' : i === 1 ? '★' : '♡'}</span></div><div className="template-info"><div><span>{frame.tag}</span><h3>{frame.name}</h3></div><small>{frame.count}</small></div></article>)}</div>
-          <p className="template-footnote">Preview konsep template · pilihan frame akan hadir di studio photobooth.</p>
+          <p className="template-footnote">Tiga mood, satu ruang ekspresi. Pilih frame langsung di studio photobooth.</p>
         </div>
       </section>
 
@@ -334,9 +334,9 @@ function App() {
             <aside className="studio-side">
               <div className="studio-side-title"><strong>Pilih mood frame</strong><span>01 / STYLE</span></div>
               <div className="frame-options">
-                <button className={selectedFrame === 'peach' ? 'selected' : ''} onClick={() => setSelectedFrame('peach')}><i className="frame-swatch swatch-peach"/>Peachy Day</button>
-                <button className={selectedFrame === 'midnight' ? 'selected' : ''} onClick={() => setSelectedFrame('midnight')}><i className="frame-swatch swatch-midnight"/>Midnight Pop</button>
-                <button className={selectedFrame === 'yellow' ? 'selected' : ''} onClick={() => setSelectedFrame('yellow')}><i className="frame-swatch swatch-yellow"/>Sunday Club</button>
+                <button className={selectedFrame === 'color' ? 'selected' : ''} onClick={() => setSelectedFrame('color')}><i className="frame-swatch swatch-color"/>Color Rush</button>
+                <button className={selectedFrame === 'afterglow' ? 'selected' : ''} onClick={() => setSelectedFrame('afterglow')}><i className="frame-swatch swatch-afterglow"/>Afterglow</button>
+                <button className={selectedFrame === 'studio' ? 'selected' : ''} onClick={() => setSelectedFrame('studio')}><i className="frame-swatch swatch-studio"/>Studio Pop</button>
               </div>
               <div className="studio-side-title shot-heading"><strong>Your photo strip</strong><span>{String(photos.length).padStart(2,'0')} / 03</span></div>
               <div className="layout-options" aria-label="Pilih layout hasil foto">
