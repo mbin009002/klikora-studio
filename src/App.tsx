@@ -175,8 +175,8 @@ function App() {
     const photoX = margin + 8
     const photoW = panelW - 16
     const firstImage = images.find((image): image is HTMLImageElement => image !== null)
-    const photoH = firstImage ? Math.round(photoW / (firstImage.width / firstImage.height)) : 1180
-    const panelH = photoH + 34
+    const photoH = Math.round(photoW * 1.25)
+    const panelH = photoH + 48
     const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
     const supportFont = (size: number) => '700 ' + size + 'px "' + theme.support + '"'
 
@@ -184,10 +184,17 @@ function App() {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
       if (!image) return
-      const containScale = Math.min(w / image.width, h / image.height)
-      const drawW = image.width * containScale
-      const drawH = image.height * containScale
-      ctx.drawImage(image, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH)
+      const coverScale = Math.max(w / image.width, h / image.height)
+      const sourceW = w / coverScale
+      const sourceH = h / coverScale
+      const sourceX = (image.width - sourceW) / 2
+      const sourceY = Math.max(0, (image.height - sourceH) * 0.42)
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(x, y, w, h)
+      ctx.clip()
+      ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, x, y, w, h)
+      ctx.restore()
     }
 
     const drawHeader = () => {
@@ -195,48 +202,30 @@ function App() {
       ctx.fillRect(0, 0, width, headerH)
       ctx.fillStyle = theme.ink
       ctx.textAlign = 'left'
-      ctx.font = supportFont(15)
-      ctx.fillText('KLIKORA  /  PHOTO BOOTH', margin + 2, 24)
-      ctx.font = displayFont(theme.style === 'editorial' ? 34 : 39)
+      ctx.font = supportFont(14)
+      ctx.fillText('KLIKORA PHOTO BOOTH', margin + 2, 22)
+      ctx.font = displayFont(theme.style === 'editorial' ? 34 : 42)
       ctx.fillText(theme.title, margin, 66)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(margin, 78, 70, 5)
+      ctx.fillRect(margin, 78, 54, 6)
       ctx.fillStyle = theme.pop
-      ctx.fillRect(margin + 76, 78, 34, 5)
-      ctx.fillStyle = theme.ink
+      ctx.fillRect(margin + 60, 78, 34, 6)
       ctx.font = supportFont(12)
+      ctx.fillStyle = theme.ink
       ctx.fillText(theme.note, margin + 2, 96)
       ctx.textAlign = 'right'
-      ctx.font = supportFont(12)
-      ctx.fillText('01 — 03', width - margin, 96)
+      ctx.fillText('3 CUT PHOTO STRIP', width - margin, 96)
       if (theme.style === 'seoul') {
         ctx.fillStyle = theme.accent
-        ctx.beginPath()
-        ctx.arc(width - 46, 32, 15, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.fillStyle = theme.paper
-        ctx.font = displayFont(19)
-        ctx.textAlign = 'center'
-        ctx.fillText('♡', width - 46, 39)
+        ctx.beginPath(); ctx.arc(width - 48, 32, 16, 0, Math.PI * 2); ctx.fill()
+        ctx.fillStyle = theme.paper; ctx.font = displayFont(20); ctx.textAlign = 'center'; ctx.fillText('♡', width - 48, 39)
       } else if (theme.style === 'retro') {
-        ctx.save()
-        ctx.translate(width - 50, 32)
-        ctx.rotate(.12)
-        ctx.fillStyle = theme.accent
-        ctx.fillRect(-27, -15, 54, 30)
-        ctx.fillStyle = theme.ink
-        ctx.font = supportFont(12)
-        ctx.textAlign = 'center'
-        ctx.fillText('POP!', 0, 4)
-        ctx.restore()
+        ctx.save(); ctx.translate(width - 48, 31); ctx.rotate(.12)
+        ctx.fillStyle = theme.accent; ctx.fillRect(-28, -15, 56, 30)
+        ctx.fillStyle = theme.ink; ctx.font = supportFont(12); ctx.textAlign = 'center'; ctx.fillText('POP!', 0, 4); ctx.restore()
       } else {
-        ctx.strokeStyle = theme.accent
-        ctx.lineWidth = 2
-        ctx.strokeRect(width - 70, 12, 42, 42)
-        ctx.fillStyle = theme.ink
-        ctx.font = supportFont(11)
-        ctx.textAlign = 'center'
-        ctx.fillText('NO. 01', width - 49, 37)
+        ctx.strokeStyle = theme.accent; ctx.lineWidth = 2; ctx.strokeRect(width - 68, 12, 40, 40)
+        ctx.fillStyle = theme.ink; ctx.font = supportFont(10); ctx.textAlign = 'center'; ctx.fillText('NO.01', width - 48, 36)
       }
     }
 
@@ -245,19 +234,36 @@ function App() {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, panelW, panelH)
       ctx.fillStyle = theme.pop
-      ctx.fillRect(x, y, panelW, 5)
-      drawFullPhoto(image, photoX, y + 7, photoW, photoH)
+      ctx.fillRect(x, y, panelW, 7)
+      ctx.fillStyle = theme.ink
+      ctx.fillRect(x, y + 7, 8, photoH + 34)
+      ctx.fillRect(x + panelW - 8, y + 7, 8, photoH + 34)
+      drawFullPhoto(image, photoX, y + 14, photoW, photoH)
       ctx.fillStyle = theme.paper
-      ctx.fillRect(photoX, y + 7 + photoH, photoW, 22)
+      ctx.fillRect(photoX, y + 14 + photoH, photoW, 20)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.ink
       ctx.font = supportFont(11)
-      ctx.fillText(theme.style === 'seoul' ? ['♡ HELLO','✳ GOOD ENERGY','☆ STAY LOVELY'][index] : theme.style === 'retro' ? ['GOOD TIMES','ON REPEAT','STAY COOL'][index] : ['PORTRAIT 01','PORTRAIT 02','PORTRAIT 03'][index], photoX + 5, y + photoH + 22)
+      const captions = theme.style === 'seoul'
+        ? ['♡ HELLO, YOU','✳ GOOD ENERGY','☆ STAY LOVELY']
+        : theme.style === 'retro'
+          ? ['GOOD TIMES','ON REPEAT','STAY COOL']
+          : ['PORTRAIT STUDY 01','PORTRAIT STUDY 02','PORTRAIT STUDY 03']
+      ctx.fillText(captions[index], photoX + 6, y + photoH + 29)
       ctx.textAlign = 'right'
       ctx.font = supportFont(10)
-      ctx.fillText('KLIKORA  /  0' + (index + 1), photoX + photoW - 5, y + photoH + 22)
+      ctx.fillText('0' + (index + 1) + ' / 03', photoX + photoW - 6, y + photoH + 29)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(x, y + panelH - 3, panelW, 3)
+      ctx.fillRect(x, y + panelH - 4, panelW, 4)
+      if (theme.style === 'retro') {
+        ctx.fillStyle = theme.accent
+        ctx.beginPath(); ctx.arc(x + panelW - 22, y + 28, 7, 0, Math.PI * 2); ctx.fill()
+      } else if (theme.style === 'seoul') {
+        ctx.fillStyle = theme.accent
+        ctx.font = displayFont(22)
+        ctx.textAlign = 'right'
+        ctx.fillText('♡', x + panelW - 14, y + 42)
+      }
     }
 
     const drawFooter = (y: number) => {
