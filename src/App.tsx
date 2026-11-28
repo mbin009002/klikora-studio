@@ -142,14 +142,15 @@ function App() {
     const canvas = document.createElement('canvas')
     const width = 900
     const padding = 42
-    const gap = 20
+    const gap = 18
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+
     const palette = selectedFrame === 'afterglow'
-      ? { bg: '#F04C79', ink: '#371A3D', accent: '#FFB05C', card: '#FFF3E8' }
+      ? { bg: '#F8EEE9', paper: '#FFFCF8', ink: '#45243D', accent: '#D94F78', pop: '#F2A45D', muted: '#9C7185', label: 'AFTERGLOW / 02' }
       : selectedFrame === 'studio'
-        ? { bg: '#C9B8F4', ink: '#182B58', accent: '#D6FF4F', card: '#F5F1FF' }
-        : { bg: '#172AEB', ink: '#F7F4EC', accent: '#D8FF3E', card: '#FFF7EE' }
+        ? { bg: '#F0EDF8', paper: '#FFFFFF', ink: '#202B52', accent: '#6D62C9', pop: '#B6D83D', muted: '#77749B', label: 'STUDIO POP / 03' }
+        : { bg: '#F1F0E8', paper: '#FFFFFF', ink: '#182A83', accent: '#253DE5', pop: '#C8E83D', muted: '#69718E', label: 'COLOR RUSH / 01' }
 
     const images = await Promise.all(photos.map(src => new Promise<HTMLImageElement | null>(resolve => {
       const image = new Image()
@@ -165,62 +166,122 @@ function App() {
       ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h)
     }
 
+    const drawHeader = (subtitle: string) => {
+      ctx.fillStyle = palette.accent
+      ctx.fillRect(0, 0, width, 13)
+      ctx.fillStyle = palette.ink
+      ctx.textAlign = 'left'
+      ctx.font = '800 30px Arial'
+      ctx.fillText('KLIKORA', padding, 68)
+      ctx.fillStyle = palette.muted
+      ctx.font = '600 13px Arial'
+      ctx.fillText('MAKE MOMENTS POP', padding + 2, 91)
+      ctx.textAlign = 'right'
+      ctx.font = '700 13px Arial'
+      ctx.fillStyle = palette.accent
+      ctx.fillText(palette.label, width - padding, 57)
+      ctx.fillStyle = palette.ink
+      ctx.font = '14px Arial'
+      ctx.fillText(subtitle, width - padding, 81)
+      ctx.fillStyle = palette.pop
+      ctx.fillRect(width - padding - 94, 99, 94, 5)
+      ctx.fillStyle = palette.accent
+      ctx.fillRect(padding, 112, width - padding * 2, 2)
+    }
+
+    const drawPhotoCard = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number, index: number) => {
+      ctx.save()
+      ctx.shadowColor = '#18203A20'
+      ctx.shadowBlur = 15
+      ctx.shadowOffsetY = 5
+      ctx.fillStyle = palette.paper
+      ctx.fillRect(x, y, w, h)
+      ctx.restore()
+      ctx.fillStyle = palette.ink
+      ctx.textAlign = 'left'
+      ctx.font = '700 12px Arial'
+      ctx.fillText(`MOMENT 0${index + 1}`, x + 14, y + 22)
+      ctx.textAlign = 'right'
+      ctx.fillStyle = palette.muted
+      ctx.font = '11px Arial'
+      ctx.fillText('KLIKORA STUDIO', x + w - 14, y + 22)
+      const photoX = x + 12
+      const photoY = y + 34
+      const photoW = w - 24
+      const photoH = h - 46
+      ctx.fillStyle = '#E8E5DF'
+      ctx.fillRect(photoX, photoY, photoW, photoH)
+      if (image) drawCover(image, photoX, photoY, photoW, photoH)
+      ctx.strokeStyle = '#FFFFFF'
+      ctx.lineWidth = 2
+      ctx.strokeRect(photoX + 1, photoY + 1, photoW - 2, photoH - 2)
+    }
+
+    const drawFooter = (y: number) => {
+      ctx.fillStyle = palette.ink
+      ctx.textAlign = 'left'
+      ctx.font = '700 13px Arial'
+      ctx.fillText('A LITTLE MOMENT TO KEEP', padding, y + 25)
+      ctx.textAlign = 'right'
+      ctx.fillStyle = palette.muted
+      ctx.font = '12px Arial'
+      ctx.fillText('KLIKORA  /  2026', width - padding, y + 25)
+      ctx.fillStyle = palette.accent
+      ctx.fillRect(padding, y + 42, 66, 4)
+      ctx.fillStyle = palette.pop
+      ctx.fillRect(padding + 72, y + 42, 24, 4)
+    }
+
     if (stripLayout === 'classic') {
-      const shotHeight = 570
+      const cardHeight = 520
+      const headerHeight = 132
+      const footerHeight = 86
       canvas.width = width
-      canvas.height = padding * 2 + 110 + photos.length * shotHeight + (photos.length - 1) * gap + 90
+      canvas.height = headerHeight + photos.length * cardHeight + (photos.length - 1) * gap + footerHeight
       ctx.fillStyle = palette.bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.fillStyle = palette.ink
-      ctx.textAlign = 'center'
-      ctx.font = 'bold 34px Arial'
-      ctx.fillText('K L I K O R A', width / 2, padding + 34)
-      ctx.font = '18px Arial'
-      ctx.fillText('MAKE MOMENTS POP', width / 2, padding + 72)
-      images.forEach((image, index) => {
-        const y = padding + 110 + index * (shotHeight + gap)
-        ctx.fillStyle = palette.card
-        ctx.fillRect(padding, y, width - padding * 2, shotHeight)
-        if (image) drawCover(image, padding, y, width - padding * 2, shotHeight)
+      drawHeader('THREE FRAMES. ONE GOOD MEMORY.')
+      photos.forEach((_, index) => {
+        const y = headerHeight + index * (cardHeight + gap)
+        drawPhotoCard(images[index], padding, y, width - padding * 2, cardHeight, index)
       })
-      ctx.fillStyle = palette.ink
-      ctx.font = 'bold 20px Arial'
-      ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 34)
+      drawFooter(canvas.height - footerHeight)
     } else {
+      const headerHeight = 132
+      const footerHeight = 86
       const cellWidth = (width - padding * 2 - gap) / 2
-      const cellHeight = 350
-      const top = 155
+      const cellHeight = 430
       canvas.width = width
-      canvas.height = top + cellHeight * 2 + gap + 100
+      canvas.height = headerHeight + cellHeight * 2 + gap + footerHeight
       ctx.fillStyle = palette.bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.fillStyle = palette.ink
-      ctx.textAlign = 'center'
-      ctx.font = 'bold 34px Arial'
-      ctx.fillText('K L I K O R A', width / 2, 58)
-      ctx.font = '18px Arial'
-      ctx.fillText('MAKE MOMENTS POP', width / 2, 96)
+      drawHeader('A FOUR-PANEL EDITION.')
       for (let index = 0; index < 4; index++) {
         const x = padding + (index % 2) * (cellWidth + gap)
-        const y = top + Math.floor(index / 2) * (cellHeight + gap)
-        ctx.fillStyle = palette.card
-        ctx.fillRect(x, y, cellWidth, cellHeight)
-        if (images[index]) {
-          drawCover(images[index]!, x, y, cellWidth, cellHeight)
-        } else if (index === 3) {
+        const y = headerHeight + Math.floor(index / 2) * (cellHeight + gap)
+        if (index < images.length) {
+          drawPhotoCard(images[index], x, y, cellWidth, cellHeight, index)
+        } else {
+          ctx.fillStyle = palette.paper
+          ctx.fillRect(x, y, cellWidth, cellHeight)
           ctx.fillStyle = palette.accent
-          ctx.font = 'bold 54px Arial'
-          ctx.fillText('✳', x + cellWidth / 2, y + 145)
+          ctx.fillRect(x + 22, y + 22, 5, cellHeight - 44)
+          ctx.textAlign = 'left'
           ctx.fillStyle = palette.ink
-          ctx.font = 'bold 22px Arial'
-          ctx.fillText('GOOD TIMES', x + cellWidth / 2, y + 205)
-          ctx.font = '15px Arial'
-          ctx.fillText('KLIKORA STUDIO', x + cellWidth / 2, y + 238)
+          ctx.font = '800 38px Arial'
+          ctx.fillText('GOOD', x + 48, y + 170)
+          ctx.fillText('TIMES.', x + 48, y + 216)
+          ctx.fillStyle = palette.muted
+          ctx.font = '600 13px Arial'
+          ctx.fillText('KEEP THIS ONE.', x + 50, y + 252)
+          ctx.fillStyle = palette.pop
+          ctx.fillRect(x + 50, y + 278, 84, 6)
+          ctx.fillStyle = palette.accent
+          ctx.font = '700 11px Arial'
+          ctx.fillText('KLIKORA STUDIO  /  2026', x + 50, y + cellHeight - 34)
         }
       }
-      ctx.fillStyle = palette.ink
-      ctx.font = 'bold 20px Arial'
-      ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 35)
+      drawFooter(canvas.height - footerHeight)
     }
 
     const link = document.createElement('a')
