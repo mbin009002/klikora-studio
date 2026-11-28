@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowDown, ArrowRight, Aperture, Camera, Check, ChevronDown,
+  ArrowDown, ArrowRight, Camera, Check, ChevronDown,
   Download, Heart, Menu, Play, RotateCcw, Sparkles, X,
 } from 'lucide-react'
 
@@ -18,7 +18,7 @@ const frames = [
 ]
 
 function Brand() {
-  return <a className="brand" href="#" aria-label="KLIKORA beranda"><span className="brand-mark"><Aperture size={22} strokeWidth={2.5} /></span><span>klikora<span className="brand-dot">.</span></span></a>
+  return <a className="brand" href="#" aria-label="KLIKORA beranda"><span className="brand-mark"><span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 800, fontSize: 19, lineHeight: 1 }}>K</span></span><span>klikora<span className="brand-dot">.</span></span></a>
 }
 
 function App() {
