@@ -8,8 +8,33 @@ Website photobooth digital berbasis browser untuk pasar Indonesia.
 - Menggunakan kamera perangkat setelah pengguna memberikan izin browser.
 - Identitas visual playful dengan pendekatan desain hybrid.
 
-## Status
-Fondasi proyek dan desain UI sedang disiapkan. Fitur pengambilan foto, editor, template, dan ekspor hasil akan dikembangkan bertahap.
+## Teknologi
+- React 18 + TypeScript
+- Vite
+- CSS responsif
+- Lucide React
+
+## Menjalankan secara lokal
+```bash
+npm install
+npm run dev
+```
+
+Untuk memeriksa build produksi:
+```bash
+npm run build
+npm run preview
+```
+
+## Status Implementasi
+- [x] Fondasi React + TypeScript + Vite
+- [x] Homepage responsif dan navigasi mobile
+- [x] Bagian fitur, cara kerja, template, FAQ, dan footer
+- [ ] Mesin kamera dan pengambilan foto
+- [ ] Pemilihan frame dan penyusunan photostrip
+- [ ] Ekspor dan unduh hasil foto
+
+Tombol mulai saat ini hanya menampilkan pemberitahuan bahwa studio masih dalam tahap persiapan. Fitur kamera belum diaktifkan.
 
 ## Prinsip Pengembangan
 - Prioritas biaya Rp0 dan layanan gratis.
