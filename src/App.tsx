@@ -140,23 +140,23 @@ function App() {
   const downloadStrip = async () => {
     if (!photos.length) return
     const canvas = document.createElement('canvas')
-    const width = 1200
+    const width = 760
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
     const theme = selectedFrame === 'afterglow'
-      ? { bg: '#F6C8C4', paper: '#FFF9F1', ink: '#4C3040', accent: '#F28C82', pop: '#B9DCCB', title: 'little moments', sub: 'SEOUL MOOD PHOTO CLUB', display: 'Gochi Hand', support: 'Nunito', style: 'seoul' }
+      ? { bg: '#F8D9D4', paper: '#FFF9F3', ink: '#633C52', accent: '#EF8F9B', pop: '#B8D9C8', title: 'seoul mood', note: 'little moments, big memories', display: 'Gochi Hand', support: 'Nunito', style: 'seoul', sticker: '♡' }
       : selectedFrame === 'studio'
-        ? { bg: '#F3EBDD', paper: '#FFFDF7', ink: '#202020', accent: '#E94D3D', pop: '#202020', title: 'THE PORTRAIT ISSUE', sub: 'FASHION EDITION · KLIKORA', display: 'Bodoni Moda', support: 'Oswald', style: 'editorial' }
-        : { bg: '#F6A34A', paper: '#FFF1D8', ink: '#263B87', accent: '#F05C86', pop: '#B7E45C', title: 'GOOD VIBES ONLY!', sub: 'RETRO POP PHOTO CLUB', display: 'Bungee', support: 'DM Sans', style: 'retro' }
+        ? { bg: '#E9E3D8', paper: '#FCFAF5', ink: '#252525', accent: '#B73B36', pop: '#D5BCA1', title: 'THE PORTRAIT CLUB', note: 'A LITTLE STUDY OF YOU', display: 'Bodoni Moda', support: 'Oswald', style: 'editorial', sticker: 'NO. 01' }
+        : { bg: '#F4A34D', paper: '#FFF1D9', ink: '#253B82', accent: '#F05D83', pop: '#B8E35C', title: 'RETRO POP', note: 'GOOD TIMES, ON REPEAT', display: 'Bungee', support: 'DM Sans', style: 'retro', sticker: 'WOW!' }
 
     await Promise.all([
-      document.fonts.load('400 80px "Gochi Hand"'),
-      document.fonts.load('700 80px "Bungee"'),
-      document.fonts.load('600 80px "Bodoni Moda"'),
-      document.fonts.load('800 28px "Nunito"'),
-      document.fonts.load('700 28px "Oswald"'),
-      document.fonts.load('800 28px "DM Sans"'),
+      document.fonts.load('400 60px "Gochi Hand"'),
+      document.fonts.load('700 60px "Bungee"'),
+      document.fonts.load('600 60px "Bodoni Moda"'),
+      document.fonts.load('800 22px "Nunito"'),
+      document.fonts.load('700 22px "Oswald"'),
+      document.fonts.load('800 22px "DM Sans"'),
     ])
     await document.fonts.ready
 
@@ -166,189 +166,213 @@ function App() {
       image.onerror = () => resolve(null)
       image.src = src
     })))
-    const first = images.find((image): image is HTMLImageElement => image !== null)
-    const aspect = first ? first.width / first.height : 9 / 16
-    const margin = 34
-    const photoWidth = width - margin * 2 - 76
-    const photoHeight = Math.round(photoWidth / aspect)
-    const panelGap = 34
-    const header = 230
-    const footer = 180
+
+    const margin = 26
+    const gap = 18
+    const headerH = 142
+    const footerH = 112
+    const panelW = width - margin * 2
+    const photoX = margin + 18
+    const photoW = panelW - 36
+    const photoH = 820
+    const panelH = photoH + 74
     const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
     const supportFont = (size: number) => '700 ' + size + 'px "' + theme.support + '"'
 
-    const drawImage = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
+    const drawFullPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
       if (!image) return
-      const scale = Math.min(w / image.width, h / image.height)
-      const dw = image.width * scale
-      const dh = image.height * scale
-      ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
-    }
-
-    const drawPanel = (image: HTMLImageElement | null, index: number, y: number) => {
-      const x = margin + 38
-      const w = photoWidth
-      const h = photoHeight
-      if (theme.style === 'seoul') {
-        ctx.fillStyle = theme.paper
-        ctx.fillRect(margin, y, width - margin * 2, h + 76)
-        ctx.fillStyle = theme.pop
-        ctx.fillRect(margin, y, 18, h + 76)
-        ctx.fillStyle = theme.accent
-        ctx.beginPath()
-        ctx.arc(width - margin - 50, y + 42, 24, 0, Math.PI * 2)
-        ctx.fill()
-        drawImage(image, x, y + 24, w, h)
-        ctx.fillStyle = theme.ink
-        ctx.textAlign = 'left'
-        ctx.font = displayFont(38)
-        ctx.fillText(index === 0 ? '♡ hello, you!' : index === 1 ? '✳ good energy' : '☆ stay lovely', x + 8, y + h + 62)
-        ctx.textAlign = 'right'
-        ctx.font = supportFont(20)
-        ctx.fillText('KLIKORA  /  0' + (index + 1), width - margin - 26, y + h + 60)
-      } else if (theme.style === 'retro') {
-        ctx.fillStyle = theme.ink
-        ctx.fillRect(margin, y, width - margin * 2, h + 62)
-        ctx.fillStyle = theme.pop
-        ctx.fillRect(margin, y, width - margin * 2, 14)
-        drawImage(image, x, y + 24, w, h)
-        ctx.fillStyle = theme.accent
-        ctx.fillRect(margin + 8, y + h + 24, 126, 38)
-        ctx.fillStyle = theme.ink
-        ctx.textAlign = 'center'
-        ctx.font = supportFont(22)
-        ctx.fillText('SNAP ' + (index + 1), margin + 71, y + h + 51)
-        ctx.textAlign = 'right'
-        ctx.fillStyle = theme.paper
-        ctx.font = supportFont(22)
-        ctx.fillText('GOOD TIMES CLUB  •  2026', width - margin - 20, y + h + 51)
-      } else {
-        ctx.fillStyle = theme.paper
-        ctx.fillRect(margin, y, width - margin * 2, h + 74)
-        ctx.fillStyle = theme.accent
-        ctx.fillRect(margin, y, 14, h + 74)
-        drawImage(image, x, y + 22, w, h)
-        ctx.fillStyle = theme.ink
-        ctx.textAlign = 'left'
-        ctx.font = displayFont(30)
-        ctx.fillText('PORTRAIT Nº 0' + (index + 1), x + 4, y + h + 62)
-        ctx.textAlign = 'right'
-        ctx.font = supportFont(20)
-        ctx.fillText('KLIKORA STUDIO', width - margin - 24, y + h + 60)
-      }
+      const coverScale = Math.max(w / image.width, h / image.height)
+      const coverW = image.width * coverScale
+      const coverH = image.height * coverScale
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(x, y, w, h)
+      ctx.clip()
+      ctx.filter = 'blur(24px)'
+      ctx.drawImage(image, x + (w - coverW) / 2, y + (h - coverH) / 2, coverW, coverH)
+      ctx.filter = 'none'
+      ctx.fillStyle = 'rgba(20, 20, 30, 0.12)'
+      ctx.fillRect(x, y, w, h)
+      const containScale = Math.min(w / image.width, h / image.height)
+      const drawW = image.width * containScale
+      const drawH = image.height * containScale
+      ctx.shadowColor = 'rgba(0,0,0,.22)'
+      ctx.shadowBlur = 18
+      ctx.shadowOffsetY = 5
+      ctx.drawImage(image, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH)
+      ctx.restore()
     }
 
     const drawHeader = () => {
       ctx.fillStyle = theme.bg
-      ctx.fillRect(0, 0, width, header)
+      ctx.fillRect(0, 0, width, headerH)
       ctx.fillStyle = theme.ink
       ctx.textAlign = 'left'
-      ctx.font = supportFont(25)
-      ctx.fillText('KLIKORA  /  PHOTO BOOTH', margin + 12, 48)
-      ctx.fillStyle = theme.ink
-      ctx.font = displayFont(theme.style === 'editorial' ? 74 : 88)
-      ctx.fillText(theme.title, margin + 8, 142)
+      ctx.font = supportFont(18)
+      ctx.fillText('KLIKORA  /  PHOTO BOOTH', margin + 4, 31)
+      ctx.font = displayFont(theme.style === 'editorial' ? 43 : 48)
+      ctx.fillText(theme.title, margin + 2, 88)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(margin + 10, 166, 220, 12)
+      ctx.fillRect(margin + 2, 105, 106, 7)
       ctx.fillStyle = theme.pop
-      ctx.fillRect(margin + 242, 166, 92, 12)
+      ctx.fillRect(margin + 116, 105, 54, 7)
       ctx.fillStyle = theme.ink
-      ctx.font = supportFont(22)
-      ctx.fillText(theme.sub, margin + 12, 207)
+      ctx.font = supportFont(15)
+      ctx.fillText(theme.note, margin + 4, 130)
       if (theme.style === 'seoul') {
         ctx.fillStyle = theme.accent
         ctx.beginPath()
-        ctx.arc(width - 104, 88, 54, 0, Math.PI * 2)
+        ctx.arc(width - 70, 56, 34, 0, Math.PI * 2)
         ctx.fill()
         ctx.fillStyle = theme.paper
-        ctx.font = displayFont(54)
+        ctx.font = displayFont(38)
         ctx.textAlign = 'center'
-        ctx.fillText('♡', width - 104, 106)
+        ctx.fillText('♡', width - 70, 69)
       } else if (theme.style === 'retro') {
+        ctx.save()
+        ctx.translate(width - 72, 56)
+        ctx.rotate(.12)
+        ctx.fillStyle = theme.accent
+        ctx.fillRect(-42, -24, 84, 48)
+        ctx.fillStyle = theme.ink
+        ctx.font = supportFont(18)
+        ctx.textAlign = 'center'
+        ctx.fillText('WOW!', 0, 7)
+        ctx.restore()
+      } else {
+        ctx.strokeStyle = theme.accent
+        ctx.lineWidth = 3
+        ctx.strokeRect(width - 112, 20, 84, 84)
+        ctx.fillStyle = theme.ink
+        ctx.font = supportFont(16)
+        ctx.textAlign = 'center'
+        ctx.fillText('NO. 01', width - 70, 68)
+      }
+    }
+
+    const drawPanel = (image: HTMLImageElement | null, index: number, y: number) => {
+      const x = margin
+      ctx.fillStyle = theme.paper
+      ctx.fillRect(x, y, panelW, panelH)
+      if (theme.style === 'seoul') {
+        ctx.fillStyle = theme.pop
+        ctx.fillRect(x, y, 12, panelH)
         ctx.fillStyle = theme.accent
         ctx.beginPath()
-        ctx.arc(width - 112, 86, 58, 0, Math.PI * 2)
+        ctx.arc(x + panelW - 35, y + 35, 17, 0, Math.PI * 2)
         ctx.fill()
+        drawFullPhoto(image, photoX, y + 18, photoW, photoH)
         ctx.fillStyle = theme.ink
-        ctx.font = supportFont(26)
-        ctx.textAlign = 'center'
-        ctx.fillText('POP!', width - 112, 96)
-      } else {
+        ctx.textAlign = 'left'
+        ctx.font = displayFont(27)
+        ctx.fillText(index === 0 ? 'hello, you! ♡' : index === 1 ? 'good energy ✳' : 'stay lovely ☆', photoX + 4, y + photoH + 56)
+        ctx.textAlign = 'right'
+        ctx.font = supportFont(15)
+        ctx.fillText('KLIKORA  ·  0' + (index + 1), x + panelW - 18, y + photoH + 55)
+      } else if (theme.style === 'retro') {
+        ctx.fillStyle = theme.ink
+        ctx.fillRect(x, y, panelW, panelH)
+        ctx.fillStyle = theme.pop
+        ctx.fillRect(x, y, panelW, 10)
+        drawFullPhoto(image, photoX, y + 18, photoW, photoH)
         ctx.fillStyle = theme.accent
-        ctx.fillRect(width - 174, 54, 110, 110)
-        ctx.fillStyle = theme.paper
-        ctx.font = displayFont(54)
+        ctx.fillRect(x + 16, y + photoH + 30, 90, 28)
+        ctx.fillStyle = theme.ink
         ctx.textAlign = 'center'
-        ctx.fillText('K', width - 119, 130)
+        ctx.font = supportFont(15)
+        ctx.fillText('CUT 0' + (index + 1), x + 61, y + photoH + 49)
+        ctx.textAlign = 'right'
+        ctx.fillStyle = theme.paper
+        ctx.font = supportFont(15)
+        ctx.fillText('GOOD TIMES CLUB', x + panelW - 18, y + photoH + 49)
+      } else {
+        ctx.fillStyle = theme.paper
+        ctx.fillRect(x, y, panelW, panelH)
+        ctx.strokeStyle = theme.ink
+        ctx.lineWidth = 2
+        ctx.strokeRect(x + 8, y + 8, panelW - 16, panelH - 16)
+        drawFullPhoto(image, photoX, y + 18, photoW, photoH)
+        ctx.fillStyle = theme.ink
+        ctx.textAlign = 'left'
+        ctx.font = supportFont(17)
+        ctx.fillText('PORTRAIT  /  0' + (index + 1), photoX + 4, y + photoH + 56)
+        ctx.textAlign = 'right'
+        ctx.font = supportFont(15)
+        ctx.fillText('KLIKORA STUDIO', x + panelW - 18, y + photoH + 56)
       }
     }
 
     const drawFooter = (y: number) => {
       ctx.fillStyle = theme.ink
-      ctx.fillRect(0, y, width, footer)
+      ctx.fillRect(0, y, width, footerH)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(0, y, width, 14)
+      ctx.fillRect(0, y, width, 8)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.paper
-      ctx.font = displayFont(54)
-      ctx.fillText(theme.style === 'seoul' ? 'made of memories.' : theme.style === 'retro' ? 'SAVE THE GOOD TIMES!' : 'A STUDY IN YOU.', margin + 10, y + 88)
+      ctx.font = displayFont(theme.style === 'seoul' ? 34 : 29)
+      ctx.fillText(theme.style === 'seoul' ? 'made of memories.' : theme.style === 'retro' ? 'SAVE THIS MOMENT!' : 'THE END / THE BEGINNING', margin + 4, y + 54)
       ctx.fillStyle = theme.pop
-      ctx.font = supportFont(22)
-      ctx.fillText('YOUR MOMENT. YOUR FRAME. KLIKORA.', margin + 12, y + 132)
+      ctx.font = supportFont(14)
+      ctx.fillText('KLIKORA PHOTO CLUB  ·  2026', margin + 5, y + 82)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = supportFont(22)
-      ctx.fillText('KLIKORA  ©  2026', width - margin - 10, y + 132)
+      ctx.font = supportFont(14)
+      ctx.fillText('KEEP YOUR MOMENT', width - margin - 4, y + 82)
     }
 
     if (stripLayout === 'classic') {
-      const panelHeight = photoHeight + 76
       canvas.width = width
-      canvas.height = header + photos.length * panelHeight + (photos.length - 1) * panelGap + footer
+      canvas.height = headerH + photos.length * panelH + (photos.length - 1) * gap + footerH
       ctx.fillStyle = theme.bg
       ctx.fillRect(0, 0, width, canvas.height)
       drawHeader()
-      photos.forEach((_, index) => drawPanel(images[index], index, header + index * (panelHeight + panelGap)))
-      drawFooter(canvas.height - footer)
+      photos.forEach((_, index) => drawPanel(images[index], index, headerH + index * (panelH + gap)))
+      drawFooter(canvas.height - footerH)
     } else {
-      const cellW = Math.floor((width - margin * 2 - 42) / 2)
-      const cellH = Math.round(cellW / aspect)
-      const gridHeader = 220
-      const gridFooter = 170
-      const gap = 28
-      const cardH = cellH + 62
+      const gridHeader = 132
+      const gridFooter = 104
+      const gridGap = 18
+      const cellW = Math.floor((width - margin * 2 - gridGap) / 2)
+      const cellH = 520
+      const cardH = cellH + 56
       canvas.width = width
-      canvas.height = gridHeader + cardH * 2 + gap + gridFooter
+      canvas.height = gridHeader + cardH * 2 + gridGap + gridFooter
       ctx.fillStyle = theme.bg
       ctx.fillRect(0, 0, width, canvas.height)
       ctx.fillStyle = theme.ink
-      ctx.font = supportFont(25)
-      ctx.fillText('KLIKORA  /  ' + theme.sub, margin, 58)
-      ctx.font = displayFont(76)
-      ctx.fillText(theme.title, margin, 150)
+      ctx.font = supportFont(17)
+      ctx.fillText('KLIKORA  /  ' + theme.title, margin, 34)
+      ctx.font = displayFont(38)
+      ctx.fillText(theme.note, margin, 91)
       for (let index = 0; index < 4; index++) {
-        const x = margin + (index % 2) * (cellW + 42)
-        const y = gridHeader + Math.floor(index / 2) * (cardH + gap)
+        const x = margin + (index % 2) * (cellW + gridGap)
+        const y = gridHeader + Math.floor(index / 2) * (cardH + gridGap)
         ctx.fillStyle = theme.paper
         ctx.fillRect(x, y, cellW, cardH)
         if (index < images.length) {
-          drawImage(images[index], x + 12, y + 12, cellW - 24, cellH)
+          drawFullPhoto(images[index], x + 10, y + 10, cellW - 20, cellH)
           ctx.fillStyle = theme.ink
-          ctx.font = supportFont(20)
-          ctx.fillText('0' + (index + 1) + ' / KLIKORA', x + 16, y + cardH - 12)
+          ctx.font = supportFont(14)
+          ctx.fillText('CUT 0' + (index + 1), x + 14, y + cardH - 12)
         } else {
           ctx.fillStyle = theme.accent
-          ctx.font = displayFont(42)
-          ctx.fillText('ONE MORE', x + 24, y + 110)
-          ctx.fillText('MEMORY', x + 24, y + 164)
+          ctx.font = displayFont(37)
+          ctx.fillText(theme.sticker, x + 18, y + 115)
           ctx.fillStyle = theme.ink
-          ctx.font = supportFont(18)
-          ctx.fillText('KLIKORA PHOTO CLUB', x + 24, y + cardH - 22)
+          ctx.font = displayFont(30)
+          ctx.fillText('YOUR', x + 18, y + 190)
+          ctx.fillText('MOMENT', x + 18, y + 230)
+          ctx.font = supportFont(14)
+          ctx.fillText('KLIKORA PHOTO CLUB', x + 18, y + cardH - 16)
         }
       }
-      drawFooter(canvas.height - gridFooter)
+      ctx.fillStyle = theme.ink
+      ctx.fillRect(0, canvas.height - gridFooter, width, gridFooter)
+      ctx.fillStyle = theme.paper
+      ctx.font = supportFont(18)
+      ctx.fillText('KLIKORA PHOTO CLUB  ·  2026', margin, canvas.height - 38)
     }
 
     const link = document.createElement('a')
