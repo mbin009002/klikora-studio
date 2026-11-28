@@ -42,8 +42,11 @@ function App() {
     cameraRequestRef.current += 1
     streamRef.current?.getTracks().forEach(track => track.stop())
     streamRef.current = null
+    if (videoRef.current) videoRef.current.srcObject = null
     setCameraActive(false)
     setCameraLoading(false)
+    setCountdown(0)
+    setRetakeIndex(null)
   }
 
   const closeStudio = () => {
