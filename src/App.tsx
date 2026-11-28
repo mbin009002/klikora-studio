@@ -174,7 +174,6 @@ function App() {
     const panelW = width - margin * 2
     const photoX = margin + 8
     const photoW = panelW - 16
-    const firstImage = images.find((image): image is HTMLImageElement => image !== null)
     const photoH = Math.round(photoW * 1.25)
     const panelH = photoH + 48
     const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
