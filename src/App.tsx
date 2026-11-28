@@ -12,9 +12,9 @@ const faqs = [
 ]
 
 const frames = [
-  { name: 'Color Rush', tag: 'BOLD & ENERGETIC', tone: 'color', count: '03 FRAME' },
-  { name: 'Afterglow', tag: 'WARM & EDITORIAL', tone: 'afterglow', count: '04 FRAME' },
-  { name: 'Studio Pop', tag: 'MODERN & STYLISH', tone: 'studio', count: '02 FRAME' },
+  { name: 'Seoul Mood', tag: 'SOFT & PLAYFUL', tone: 'afterglow', count: '03 CUTS' },
+  { name: 'Retro Pop', tag: 'BOLD & COLORFUL', tone: 'color', count: '03 CUTS' },
+  { name: 'Fashion Editorial', tag: 'CLEAN & STYLISH', tone: 'studio', count: '03 CUTS' },
 ]
 
 function Brand() {
@@ -140,22 +140,23 @@ function App() {
   const downloadStrip = async () => {
     if (!photos.length) return
     const canvas = document.createElement('canvas')
-    const width = 1080
+    const width = 1200
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
     const theme = selectedFrame === 'afterglow'
-      ? { bg: '#F5A8A0', ink: '#39243A', accent: '#F9D96B', paper: '#FFF7F0', title: 'Golden Hour', sub: 'A LITTLE MOMENT, FOREVER', display: 'Pacifico', support: 'Nunito', edition: 'WARM EDITION', sticker: '#E96F79' }
+      ? { bg: '#F6C8C4', paper: '#FFF9F1', ink: '#4C3040', accent: '#F28C82', pop: '#B9DCCB', title: 'little moments', sub: 'SEOUL MOOD PHOTO CLUB', display: 'Gochi Hand', support: 'Nunito', style: 'seoul' }
       : selectedFrame === 'studio'
-        ? { bg: '#B7A8EA', ink: '#25234C', accent: '#D9F15A', paper: '#F8F5FF', title: 'In The Frame', sub: 'YOUR LOOK. YOUR STORY.', display: 'Lilita One', support: 'Nunito', edition: 'STUDIO EDITION', sticker: '#F48DB5' }
-        : { bg: '#3448D7', ink: '#171D4B', accent: '#DDF36A', paper: '#F7F5EE', title: 'GOOD TIMES', sub: 'NO RULES. JUST YOU.', display: 'Bungee', support: 'DM Sans', edition: 'COLOR EDITION', sticker: '#FF8C78' }
+        ? { bg: '#F3EBDD', paper: '#FFFDF7', ink: '#202020', accent: '#E94D3D', pop: '#202020', title: 'THE PORTRAIT ISSUE', sub: 'FASHION EDITION · KLIKORA', display: 'Bodoni Moda', support: 'Oswald', style: 'editorial' }
+        : { bg: '#F6A34A', paper: '#FFF1D8', ink: '#263B87', accent: '#F05C86', pop: '#B7E45C', title: 'GOOD VIBES ONLY!', sub: 'RETRO POP PHOTO CLUB', display: 'Bungee', support: 'DM Sans', style: 'retro' }
 
     await Promise.all([
-      document.fonts.load('400 76px "Bungee"'),
-      document.fonts.load('400 76px "Pacifico"'),
-      document.fonts.load('400 76px "Lilita One"'),
-      document.fonts.load('800 24px "Nunito"'),
-      document.fonts.load('800 24px "DM Sans"'),
+      document.fonts.load('400 80px "Gochi Hand"'),
+      document.fonts.load('700 80px "Bungee"'),
+      document.fonts.load('600 80px "Bodoni Moda"'),
+      document.fonts.load('800 28px "Nunito"'),
+      document.fonts.load('700 28px "Oswald"'),
+      document.fonts.load('800 28px "DM Sans"'),
     ])
     await document.fonts.ready
 
@@ -165,135 +166,189 @@ function App() {
       image.onerror = () => resolve(null)
       image.src = src
     })))
-    const validImage = images.find((image): image is HTMLImageElement => image !== null)
-    const aspect = validImage ? validImage.width / validImage.height : 9 / 16
-    const outer = 30
-    const framePad = 24
-    const gap = 24
-    const photoWidth = width - outer * 2 - framePad * 2
+    const first = images.find((image): image is HTMLImageElement => image !== null)
+    const aspect = first ? first.width / first.height : 9 / 16
+    const margin = 34
+    const photoWidth = width - margin * 2 - 76
     const photoHeight = Math.round(photoWidth / aspect)
-    const displayFont = (weight: number, size: number) => weight + ' ' + size + 'px "' + theme.display + '"'
-    const supportFont = (weight: number, size: number) => weight + ' ' + size + 'px "' + theme.support + '"'
+    const panelGap = 34
+    const header = 230
+    const footer = 180
+    const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
+    const supportFont = (size: number) => '700 ' + size + 'px "' + theme.support + '"'
 
-    const drawPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number, index: number) => {
-      ctx.fillStyle = theme.bg
-      ctx.fillRect(x - framePad, y - framePad, w + framePad * 2, h + framePad * 2)
-      ctx.fillStyle = theme.accent
-      ctx.fillRect(x - framePad, y - framePad, w + framePad * 2, 16)
-      ctx.fillStyle = theme.sticker
-      ctx.fillRect(x - framePad, y + h + framePad - 14, 92, 14)
+    const drawImage = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
-      if (image) {
-        const scale = Math.min(w / image.width, h / image.height)
-        const dw = image.width * scale
-        const dh = image.height * scale
-        ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+      if (!image) return
+      const scale = Math.min(w / image.width, h / image.height)
+      const dw = image.width * scale
+      const dh = image.height * scale
+      ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+    }
+
+    const drawPanel = (image: HTMLImageElement | null, index: number, y: number) => {
+      const x = margin + 38
+      const w = photoWidth
+      const h = photoHeight
+      if (theme.style === 'seoul') {
+        ctx.fillStyle = theme.paper
+        ctx.fillRect(margin, y, width - margin * 2, h + 76)
+        ctx.fillStyle = theme.pop
+        ctx.fillRect(margin, y, 18, h + 76)
+        ctx.fillStyle = theme.accent
+        ctx.beginPath()
+        ctx.arc(width - margin - 50, y + 42, 24, 0, Math.PI * 2)
+        ctx.fill()
+        drawImage(image, x, y + 24, w, h)
+        ctx.fillStyle = theme.ink
+        ctx.textAlign = 'left'
+        ctx.font = displayFont(38)
+        ctx.fillText(index === 0 ? '♡ hello, you!' : index === 1 ? '✳ good energy' : '☆ stay lovely', x + 8, y + h + 62)
+        ctx.textAlign = 'right'
+        ctx.font = supportFont(20)
+        ctx.fillText('KLIKORA  /  0' + (index + 1), width - margin - 26, y + h + 60)
+      } else if (theme.style === 'retro') {
+        ctx.fillStyle = theme.ink
+        ctx.fillRect(margin, y, width - margin * 2, h + 62)
+        ctx.fillStyle = theme.pop
+        ctx.fillRect(margin, y, width - margin * 2, 14)
+        drawImage(image, x, y + 24, w, h)
+        ctx.fillStyle = theme.accent
+        ctx.fillRect(margin + 8, y + h + 24, 126, 38)
+        ctx.fillStyle = theme.ink
+        ctx.textAlign = 'center'
+        ctx.font = supportFont(22)
+        ctx.fillText('SNAP ' + (index + 1), margin + 71, y + h + 51)
+        ctx.textAlign = 'right'
+        ctx.fillStyle = theme.paper
+        ctx.font = supportFont(22)
+        ctx.fillText('GOOD TIMES CLUB  •  2026', width - margin - 20, y + h + 51)
+      } else {
+        ctx.fillStyle = theme.paper
+        ctx.fillRect(margin, y, width - margin * 2, h + 74)
+        ctx.fillStyle = theme.accent
+        ctx.fillRect(margin, y, 14, h + 74)
+        drawImage(image, x, y + 22, w, h)
+        ctx.fillStyle = theme.ink
+        ctx.textAlign = 'left'
+        ctx.font = displayFont(30)
+        ctx.fillText('PORTRAIT Nº 0' + (index + 1), x + 4, y + h + 62)
+        ctx.textAlign = 'right'
+        ctx.font = supportFont(20)
+        ctx.fillText('KLIKORA STUDIO', width - margin - 24, y + h + 60)
       }
-      ctx.fillStyle = theme.ink
-      ctx.textAlign = 'right'
-      ctx.font = displayFont(400, 24)
-      ctx.fillText('0' + (index + 1), x + w + framePad - 12, y + h + framePad - 19)
     }
 
-    const drawBrandHeader = (height: number) => {
+    const drawHeader = () => {
       ctx.fillStyle = theme.bg
-      ctx.fillRect(0, 0, width, height)
-      ctx.fillStyle = theme.accent
-      ctx.beginPath()
-      ctx.arc(width - 116, 74, 78, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.fillRect(0, 0, width, header)
       ctx.fillStyle = theme.ink
-      ctx.font = displayFont(400, 38)
       ctx.textAlign = 'left'
-      ctx.fillText('KLIKORA', outer, 58)
-      ctx.fillStyle = theme.paper
-      ctx.font = displayFont(400, 84)
-      ctx.fillText(theme.title, outer - 3, 154)
+      ctx.font = supportFont(25)
+      ctx.fillText('KLIKORA  /  PHOTO BOOTH', margin + 12, 48)
       ctx.fillStyle = theme.ink
-      ctx.font = supportFont(800, 24)
-      ctx.fillText(theme.sub, outer + 3, 204)
-      ctx.fillStyle = theme.paper
-      ctx.fillRect(outer, 236, 190, 10)
+      ctx.font = displayFont(theme.style === 'editorial' ? 74 : 88)
+      ctx.fillText(theme.title, margin + 8, 142)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(outer + 202, 236, 82, 10)
-      ctx.textAlign = 'right'
-      ctx.fillStyle = theme.paper
-      ctx.font = displayFont(400, 24)
-      ctx.fillText('0' + (selectedFrame === 'afterglow' ? '2' : selectedFrame === 'studio' ? '3' : '1') + ' / ' + theme.edition, width - outer, height - 30)
+      ctx.fillRect(margin + 10, 166, 220, 12)
+      ctx.fillStyle = theme.pop
+      ctx.fillRect(margin + 242, 166, 92, 12)
+      ctx.fillStyle = theme.ink
+      ctx.font = supportFont(22)
+      ctx.fillText(theme.sub, margin + 12, 207)
+      if (theme.style === 'seoul') {
+        ctx.fillStyle = theme.accent
+        ctx.beginPath()
+        ctx.arc(width - 104, 88, 54, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = theme.paper
+        ctx.font = displayFont(54)
+        ctx.textAlign = 'center'
+        ctx.fillText('♡', width - 104, 106)
+      } else if (theme.style === 'retro') {
+        ctx.fillStyle = theme.accent
+        ctx.beginPath()
+        ctx.arc(width - 112, 86, 58, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = theme.ink
+        ctx.font = supportFont(26)
+        ctx.textAlign = 'center'
+        ctx.fillText('POP!', width - 112, 96)
+      } else {
+        ctx.fillStyle = theme.accent
+        ctx.fillRect(width - 174, 54, 110, 110)
+        ctx.fillStyle = theme.paper
+        ctx.font = displayFont(54)
+        ctx.textAlign = 'center'
+        ctx.fillText('K', width - 119, 130)
+      }
     }
 
-    const drawFooter = (y: number, height: number) => {
+    const drawFooter = (y: number) => {
       ctx.fillStyle = theme.ink
-      ctx.fillRect(0, y, width, height)
+      ctx.fillRect(0, y, width, footer)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(0, y, width, 16)
+      ctx.fillRect(0, y, width, 14)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.paper
-      ctx.font = displayFont(400, 52)
-      ctx.fillText('KEEP THIS FEELING.', outer, y + 88)
-      ctx.fillStyle = theme.accent
-      ctx.font = supportFont(800, 24)
-      ctx.fillText('MADE WITH KLIKORA PHOTO CLUB', outer + 2, y + 138)
+      ctx.font = displayFont(54)
+      ctx.fillText(theme.style === 'seoul' ? 'made of memories.' : theme.style === 'retro' ? 'SAVE THE GOOD TIMES!' : 'A STUDY IN YOU.', margin + 10, y + 88)
+      ctx.fillStyle = theme.pop
+      ctx.font = supportFont(22)
+      ctx.fillText('YOUR MOMENT. YOUR FRAME. KLIKORA.', margin + 12, y + 132)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = displayFont(400, 28)
-      ctx.fillText('KLIKORA  ©  2026', width - outer, y + 90)
-      ctx.fillStyle = theme.sticker
-      ctx.beginPath()
-      ctx.arc(width - outer - 26, y + 148, 24, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.font = supportFont(22)
+      ctx.fillText('KLIKORA  ©  2026', width - margin - 10, y + 132)
     }
 
     if (stripLayout === 'classic') {
-      const header = 270
-      const footer = 190
-      const framedHeight = photoHeight + framePad * 2
+      const panelHeight = photoHeight + 76
       canvas.width = width
-      canvas.height = header + photos.length * framedHeight + (photos.length - 1) * gap + footer
-      ctx.fillStyle = theme.paper
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      drawBrandHeader(header)
-      photos.forEach((_, index) => {
-        const y = header + index * (framedHeight + gap) + framePad
-        drawPhoto(images[index], outer + framePad, y, photoWidth, photoHeight, index)
-      })
-      drawFooter(canvas.height - footer, footer)
+      canvas.height = header + photos.length * panelHeight + (photos.length - 1) * panelGap + footer
+      ctx.fillStyle = theme.bg
+      ctx.fillRect(0, 0, width, canvas.height)
+      drawHeader()
+      photos.forEach((_, index) => drawPanel(images[index], index, header + index * (panelHeight + panelGap)))
+      drawFooter(canvas.height - footer)
     } else {
-      const gridGap = 30
-      const cellWidth = Math.floor((width - outer * 2 - gridGap - framePad * 4) / 2)
-      const cellHeight = Math.round(cellWidth / aspect)
-      const framedHeight = cellHeight + framePad * 2
-      const header = 270
-      const footer = 190
+      const cellW = Math.floor((width - margin * 2 - 42) / 2)
+      const cellH = Math.round(cellW / aspect)
+      const gridHeader = 220
+      const gridFooter = 170
+      const gap = 28
+      const cardH = cellH + 62
       canvas.width = width
-      canvas.height = header + framedHeight * 2 + gridGap + footer
-      ctx.fillStyle = theme.paper
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      drawBrandHeader(header)
+      canvas.height = gridHeader + cardH * 2 + gap + gridFooter
+      ctx.fillStyle = theme.bg
+      ctx.fillRect(0, 0, width, canvas.height)
+      ctx.fillStyle = theme.ink
+      ctx.font = supportFont(25)
+      ctx.fillText('KLIKORA  /  ' + theme.sub, margin, 58)
+      ctx.font = displayFont(76)
+      ctx.fillText(theme.title, margin, 150)
       for (let index = 0; index < 4; index++) {
-        const x = outer + framePad + (index % 2) * (cellWidth + gridGap + framePad * 2)
-        const y = header + framePad + Math.floor(index / 2) * (framedHeight + gridGap)
+        const x = margin + (index % 2) * (cellW + 42)
+        const y = gridHeader + Math.floor(index / 2) * (cardH + gap)
+        ctx.fillStyle = theme.paper
+        ctx.fillRect(x, y, cellW, cardH)
         if (index < images.length) {
-          drawPhoto(images[index], x, y, cellWidth, cellHeight, index)
+          drawImage(images[index], x + 12, y + 12, cellW - 24, cellH)
+          ctx.fillStyle = theme.ink
+          ctx.font = supportFont(20)
+          ctx.fillText('0' + (index + 1) + ' / KLIKORA', x + 16, y + cardH - 12)
         } else {
-          ctx.fillStyle = theme.bg
-          ctx.fillRect(x - framePad, y - framePad, cellWidth + framePad * 2, cellHeight + framePad * 2)
           ctx.fillStyle = theme.accent
-          ctx.beginPath()
-          ctx.arc(x + cellWidth - 50, y + 54, 34, 0, Math.PI * 2)
-          ctx.fill()
-          ctx.fillStyle = theme.paper
-          ctx.textAlign = 'left'
-          ctx.font = displayFont(400, 46)
-          ctx.fillText('YOUR', x + 26, y + 126)
-          ctx.fillText('MOMENT', x + 26, y + 184)
-          ctx.fillText('GOES HERE.', x + 26, y + 242)
-          ctx.font = supportFont(800, 20)
-          ctx.fillText('KLIKORA PHOTO CLUB', x + 26, y + cellHeight - 32)
+          ctx.font = displayFont(42)
+          ctx.fillText('ONE MORE', x + 24, y + 110)
+          ctx.fillText('MEMORY', x + 24, y + 164)
+          ctx.fillStyle = theme.ink
+          ctx.font = supportFont(18)
+          ctx.fillText('KLIKORA PHOTO CLUB', x + 24, y + cardH - 22)
         }
       }
-      drawFooter(canvas.height - footer, footer)
+      drawFooter(canvas.height - gridFooter)
     }
 
     const link = document.createElement('a')
@@ -407,9 +462,9 @@ function App() {
             <aside className="studio-side">
               <div className="studio-side-title"><strong>Pilih mood frame</strong><span>01 / STYLE</span></div>
               <div className="frame-options">
-                <button className={selectedFrame === 'color' ? 'selected' : ''} onClick={() => setSelectedFrame('color')}><i className="frame-swatch swatch-color"/>Color Rush</button>
-                <button className={selectedFrame === 'afterglow' ? 'selected' : ''} onClick={() => setSelectedFrame('afterglow')}><i className="frame-swatch swatch-afterglow"/>Afterglow</button>
-                <button className={selectedFrame === 'studio' ? 'selected' : ''} onClick={() => setSelectedFrame('studio')}><i className="frame-swatch swatch-studio"/>Studio Pop</button>
+                <button className={selectedFrame === 'color' ? 'selected' : ''} onClick={() => setSelectedFrame('color')}><i className="frame-swatch swatch-color"/>Retro Pop</button>
+                <button className={selectedFrame === 'afterglow' ? 'selected' : ''} onClick={() => setSelectedFrame('afterglow')}><i className="frame-swatch swatch-afterglow"/>Seoul Mood</button>
+                <button className={selectedFrame === 'studio' ? 'selected' : ''} onClick={() => setSelectedFrame('studio')}><i className="frame-swatch swatch-studio"/>Fashion Editorial</button>
               </div>
               <div className="studio-side-title shot-heading"><strong>Your photo strip</strong><span>{String(photos.length).padStart(2,'0')} / 03</span></div>
               <div className="layout-options" aria-label="Pilih layout hasil foto">
