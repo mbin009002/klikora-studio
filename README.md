@@ -34,11 +34,12 @@ npm run preview
 - [x] Pengambilan 3 foto dengan hitung mundur
 - [x] Pilihan tema frame dasar
 - [x] Penyusunan dan unduh photostrip JPEG
-- [ ] Penyempurnaan desain frame dan pengalaman hasil
-- [ ] Pemilihan frame dan penyusunan photostrip
-- [ ] Ekspor dan unduh hasil foto
+- [x] Pengambilan ulang foto secara individual
+- [x] Dua pilihan layout ekspor: classic strip dan 2 × 2 grid
+- [x] Peningkatan kualitas ekspor JPEG
+- [ ] Pengujian build dan kamera pada perangkat Android nyata
 
-Tombol mulai saat ini hanya menampilkan pemberitahuan bahwa studio masih dalam tahap persiapan. Fitur kamera belum diaktifkan.
+Catatan: fitur kamera dan ekspor sudah tersedia di source code, tetapi belum boleh dianggap teruji pada perangkat nyata sebelum build dan uji browser dilakukan.
 
 ## Prinsip Pengembangan
 - Prioritas biaya Rp0 dan layanan gratis.
