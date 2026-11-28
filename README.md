@@ -30,7 +30,11 @@ npm run preview
 - [x] Fondasi React + TypeScript + Vite
 - [x] Homepage responsif dan navigasi mobile
 - [x] Bagian fitur, cara kerja, template, FAQ, dan footer
-- [ ] Mesin kamera dan pengambilan foto
+- [x] Akses kamera browser dan pratinjau langsung
+- [x] Pengambilan 3 foto dengan hitung mundur
+- [x] Pilihan tema frame dasar
+- [x] Penyusunan dan unduh photostrip JPEG
+- [ ] Penyempurnaan desain frame dan pengalaman hasil
 - [ ] Pemilihan frame dan penyusunan photostrip
 - [ ] Ekspor dan unduh hasil foto
 
