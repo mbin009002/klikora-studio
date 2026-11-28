@@ -239,7 +239,7 @@ function App() {
           <div className="studio-layout">
             <div className="studio-camera-column">
               <div className={`camera-stage frame-${selectedFrame}`}>
-                {cameraActive ? <video ref={videoRef} autoPlay playsInline muted /> : <div className="camera-placeholder"><Camera size={42}/><strong>Your camera goes here</strong><span>Aktifkan kamera untuk mulai sesi foto</span></div>}
+                <video ref={videoRef} autoPlay playsInline muted style={{ display: cameraActive ? 'block' : 'none' }} />{!cameraActive && <div className="camera-placeholder"><Camera size={42}/><strong>Your camera goes here</strong><span>Aktifkan kamera untuk mulai sesi foto</span></div>}
                 {cameraActive && <div className="camera-live-label"><span/> LIVE PREVIEW</div>}
                 {countdown > 0 && <div className="countdown-overlay">{countdown}</div>}
                 {cameraActive && <div className="camera-frame-label">KLIKORA ✳</div>}
