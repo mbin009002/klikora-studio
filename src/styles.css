@@ -6,3 +6,32 @@
 
 /* KLIKORA v0.3 - retake controls and export layouts */
 .layout-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 10px}.layout-options button{border:1px solid #20294320;background:#fff;border-radius:6px;padding:9px 7px;color:var(--navy);font-size:9px;font-weight:800}.layout-options button.selected{border-color:#d77f71;background:#fff5f1}.shot-slot{position:relative}.retake-shot{position:absolute;right:5px;top:5px;width:25px;height:25px;border:0;border-radius:50%;background:#202943d9;color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px #0003}.retake-shot:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* KLIKORA v0.5 — youthful editorial frame collection */
+.template-color .template-art{background:#172AEB}
+.template-afterglow .template-art{background:#F04C79}
+.template-studio .template-art{background:#C9B8F4}
+.template-color .mini-strip{background:#FFF7EE;transform:rotate(-6deg)}
+.template-afterglow .mini-strip{background:#FFF3E8;transform:rotate(5deg)}
+.template-studio .mini-strip{background:#F5F1FF;transform:rotate(-4deg)}
+.template-color .mini-shot{background:linear-gradient(135deg,#FF765F 0 48%,#D8FF3E 48% 100%)}
+.template-color .shot-b{background:linear-gradient(135deg,#7DD8D0,#172AEB)}
+.template-color .shot-c{background:linear-gradient(135deg,#F6B8D0,#FF9B45)}
+.template-afterglow .mini-shot{background:linear-gradient(135deg,#F9A06B,#B72F77)}
+.template-afterglow .shot-b{background:linear-gradient(135deg,#F8C36C,#E85C75)}
+.template-afterglow .shot-c{background:linear-gradient(135deg,#9A4D77,#F3A18A)}
+.template-studio .mini-shot{background:linear-gradient(135deg,#A8D7E8,#7770D8)}
+.template-studio .shot-b{background:linear-gradient(135deg,#D6FF4F,#9C83E8)}
+.template-studio .shot-c{background:linear-gradient(135deg,#F0A6C9,#C4B4F3)}
+.template-color .template-stamp{color:#D8FF3E}
+.template-afterglow .template-stamp{color:#FFF3E8}
+.template-studio .template-stamp{color:#182B58}
+.camera-stage.frame-color{border-color:#D8FF3E;box-shadow:inset 0 0 0 2px #172AEB,0 8px 24px #172aeb20}
+.camera-stage.frame-afterglow{border-color:#FFB05C;box-shadow:inset 0 0 0 2px #F04C79,0 8px 24px #f04c7920}
+.camera-stage.frame-studio{border-color:#8A72D5;box-shadow:inset 0 0 0 2px #D6FF4F,0 8px 24px #8a72d520}
+.frame-options button.selected{border-color:#202943;background:#f7f5f0;box-shadow:0 0 0 1px #20294312}
+.swatch-color{background:linear-gradient(135deg,#172AEB 0 48%,#D8FF3E 48% 100%)}
+.swatch-afterglow{background:linear-gradient(135deg,#F04C79 0 48%,#FFB05C 48% 100%)}
+.swatch-studio{background:linear-gradient(135deg,#C9B8F4 0 48%,#D6FF4F 48% 100%)}
+@media(max-width:700px){.frame-options button{font-size:8px}}
