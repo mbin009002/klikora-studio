@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, Aperture, Camera, Check, ChevronDown,
-  CircleHelp, Download, Heart, Menu, Play, RotateCcw, Sparkles, X,
+  Download, Heart, Menu, Play, RotateCcw, Sparkles, X,
 } from 'lucide-react'
 
 const faqs = [
