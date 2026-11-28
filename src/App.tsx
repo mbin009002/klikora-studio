@@ -174,7 +174,8 @@ function App() {
     const panelW = width - margin * 2
     const photoX = margin + 18
     const photoW = panelW - 36
-    const photoH = 820
+    const firstImage = images.find((image): image is HTMLImageElement => image !== null)
+    const photoH = firstImage ? Math.round(photoW / (firstImage.width / firstImage.height)) : 1180
     const panelH = photoH + 74
     const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
     const supportFont = (size: number) => '700 ' + size + 'px "' + theme.support + '"'
@@ -183,26 +184,10 @@ function App() {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
       if (!image) return
-      const coverScale = Math.max(w / image.width, h / image.height)
-      const coverW = image.width * coverScale
-      const coverH = image.height * coverScale
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(x, y, w, h)
-      ctx.clip()
-      ctx.filter = 'blur(24px)'
-      ctx.drawImage(image, x + (w - coverW) / 2, y + (h - coverH) / 2, coverW, coverH)
-      ctx.filter = 'none'
-      ctx.fillStyle = 'rgba(20, 20, 30, 0.12)'
-      ctx.fillRect(x, y, w, h)
       const containScale = Math.min(w / image.width, h / image.height)
       const drawW = image.width * containScale
       const drawH = image.height * containScale
-      ctx.shadowColor = 'rgba(0,0,0,.22)'
-      ctx.shadowBlur = 18
-      ctx.shadowOffsetY = 5
       ctx.drawImage(image, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH)
-      ctx.restore()
     }
 
     const drawHeader = () => {
@@ -272,10 +257,12 @@ function App() {
         ctx.font = supportFont(15)
         ctx.fillText('KLIKORA  ·  0' + (index + 1), x + panelW - 18, y + photoH + 55)
       } else if (theme.style === 'retro') {
-        ctx.fillStyle = theme.ink
+        ctx.fillStyle = theme.paper
         ctx.fillRect(x, y, panelW, panelH)
         ctx.fillStyle = theme.pop
-        ctx.fillRect(x, y, panelW, 10)
+        ctx.fillRect(x, y, panelW, 12)
+        ctx.fillStyle = theme.ink
+        ctx.fillRect(x, y + 12, 10, photoH + 30)
         drawFullPhoto(image, photoX, y + 18, photoW, photoH)
         ctx.fillStyle = theme.accent
         ctx.fillRect(x + 16, y + photoH + 30, 90, 28)
@@ -284,7 +271,7 @@ function App() {
         ctx.font = supportFont(15)
         ctx.fillText('CUT 0' + (index + 1), x + 61, y + photoH + 49)
         ctx.textAlign = 'right'
-        ctx.fillStyle = theme.paper
+        ctx.fillStyle = theme.ink
         ctx.font = supportFont(15)
         ctx.fillText('GOOD TIMES CLUB', x + panelW - 18, y + photoH + 49)
       } else {
