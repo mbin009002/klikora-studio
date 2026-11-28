@@ -150,6 +150,13 @@ function App() {
         ? { bg: '#B7A8EA', ink: '#25234C', accent: '#D9F15A', paper: '#F8F5FF', title: 'IN THE FRAME', sub: 'YOUR LOOK. YOUR STORY.' }
         : { bg: '#3448D7', ink: '#171D4B', accent: '#DDF36A', paper: '#F7F5EE', title: 'GOOD TIMES', sub: 'NO RULES. JUST YOU.' }
 
+    // Wait for the brand typefaces before drawing text into the exported JPEG.
+    await Promise.all([
+      document.fonts.load('400 76px "Bebas Neue"'),
+      document.fonts.load('800 24px "Plus Jakarta Sans"'),
+    ])
+    await document.fonts.ready
+
     const images = await Promise.all(photos.map(src => new Promise<HTMLImageElement | null>(resolve => {
       const image = new Image()
       image.onload = () => resolve(image)
@@ -183,14 +190,14 @@ function App() {
       ctx.arc(width - 110, 70, 74, 0, Math.PI * 2)
       ctx.fill()
       ctx.fillStyle = theme.ink
-      ctx.font = '900 34px Arial'
+      ctx.font = '900 34px 'Bebas Neue'
       ctx.textAlign = 'left'
       ctx.fillText('KLIKORA', margin, 62)
       ctx.fillStyle = theme.paper
-      ctx.font = '900 76px Arial'
+      ctx.font = '900 76px 'Bebas Neue'
       ctx.fillText(theme.title, margin - 3, 158)
       ctx.fillStyle = theme.ink
-      ctx.font = '800 24px Arial'
+      ctx.font = '800 24px "Plus Jakarta Sans"'
       ctx.fillText(theme.sub, margin + 3, 204)
       ctx.fillStyle = theme.paper
       ctx.fillRect(margin, 236, 180, 9)
@@ -198,7 +205,7 @@ function App() {
       ctx.fillRect(margin + 190, 236, 70, 9)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 20px Arial'
+      ctx.font = '900 20px 'Bebas Neue'
       ctx.fillText(selectedFrame === 'afterglow' ? '02 / WARM EDITION' : selectedFrame === 'studio' ? '03 / STUDIO EDITION' : '01 / COLOR EDITION', width - margin, height - 32)
     }
 
@@ -209,14 +216,14 @@ function App() {
       ctx.fillRect(0, y, width, 14)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 48px Arial'
+      ctx.font = '900 48px 'Bebas Neue'
       ctx.fillText('KEEP THIS FEELING.', margin, y + 92)
       ctx.fillStyle = theme.accent
-      ctx.font = '800 24px Arial'
+      ctx.font = '800 24px "Plus Jakarta Sans"'
       ctx.fillText('MADE WITH KLIKORA PHOTO CLUB', margin + 2, y + 140)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 24px Arial'
+      ctx.font = '900 24px 'Bebas Neue'
       ctx.fillText('KLIKORA  ©  2026', width - margin, y + 92)
       ctx.fillStyle = theme.bg
       ctx.beginPath()
@@ -238,7 +245,7 @@ function App() {
         ctx.fillStyle = theme.accent
         ctx.fillRect(margin, y + 18, 12, 74)
         ctx.fillStyle = theme.ink
-        ctx.font = '900 25px Arial'
+        ctx.font = '900 25px 'Bebas Neue'
         ctx.textAlign = 'right'
         ctx.fillText('0' + (index + 1), width - margin - 22, y + 48)
       })
@@ -268,11 +275,11 @@ function App() {
           ctx.fill()
           ctx.fillStyle = theme.paper
           ctx.textAlign = 'left'
-          ctx.font = '900 40px Arial'
+          ctx.font = '900 40px 'Bebas Neue'
           ctx.fillText('YOUR', x + 32, y + 120)
           ctx.fillText('MOMENT', x + 32, y + 172)
           ctx.fillText('GOES HERE.', x + 32, y + 224)
-          ctx.font = '800 19px Arial'
+          ctx.font = '800 19px "Plus Jakarta Sans"'
           ctx.fillText('KLIKORA PHOTO CLUB', x + 32, y + cellHeight - 36)
         }
       }
