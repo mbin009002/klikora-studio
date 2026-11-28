@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, Aperture, Camera, Check, ChevronDown,
-  CircleHelp, Heart, Menu, Play, Sparkles, X,
+  CircleHelp, Download, Heart, Menu, Play, RotateCcw, Sparkles, X,
 } from 'lucide-react'
 
 const faqs = [
@@ -24,11 +24,141 @@ function Brand() {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-  const [notice, setNotice] = useState(false)
+  const [studioOpen, setStudioOpen] = useState(false)
+  const [cameraActive, setCameraActive] = useState(false)
+  const [cameraError, setCameraError] = useState('')
+  const [photos, setPhotos] = useState<string[]>([])
+  const [countdown, setCountdown] = useState(0)
+  const [selectedFrame, setSelectedFrame] = useState('peach')
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const shotsNeeded = 3
+
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach(track => track.stop())
+    streamRef.current = null
+    setCameraActive(false)
+  }
+
+  const closeStudio = () => {
+    stopCamera()
+    setCountdown(0)
+    setStudioOpen(false)
+  }
 
   const startDemo = () => {
-    setNotice(true)
-    window.setTimeout(() => setNotice(false), 4200)
+    setCameraError('')
+    setStudioOpen(true)
+  }
+
+  const startCamera = async () => {
+    setCameraError('')
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError('Browser ini belum mendukung akses kamera. Coba gunakan Chrome terbaru melalui HTTPS.')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      })
+      streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+      }
+      setCameraActive(true)
+    } catch (error) {
+      const name = error instanceof Error ? error.name : ''
+      setCameraError(name === 'NotAllowedError'
+        ? 'Izin kamera belum diberikan. Izinkan akses kamera melalui pengaturan situs di browser.'
+        : name === 'NotFoundError'
+          ? 'Kamera tidak ditemukan pada perangkat ini.'
+          : 'Kamera belum dapat dibuka. Pastikan kamera tidak sedang digunakan aplikasi lain.')
+    }
+  }
+
+  const capturePhoto = () => {
+    const video = videoRef.current
+    if (!video || video.videoWidth === 0) return
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    const context = canvas.getContext('2d')
+    if (!context) return
+    context.translate(canvas.width, 0)
+    context.scale(-1, 1)
+    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+    setPhotos(current => [...current, canvas.toDataURL('image/jpeg', 0.92)].slice(0, shotsNeeded))
+  }
+
+  useEffect(() => {
+    if (countdown <= 0) return
+    const timer = window.setTimeout(() => {
+      if (countdown === 1) {
+        setCountdown(0)
+        capturePhoto()
+      } else {
+        setCountdown(value => value - 1)
+      }
+    }, 1000)
+    return () => window.clearTimeout(timer)
+  }, [countdown])
+
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach(track => track.stop())
+  }, [])
+
+  const downloadStrip = async () => {
+    if (photos.length === 0) return
+    const canvas = document.createElement('canvas')
+    const width = 900
+    const padding = 48
+    const gap = 22
+    const shotHeight = 570
+    canvas.width = width
+    canvas.height = padding * 2 + 110 + photos.length * shotHeight + (photos.length - 1) * gap + 90
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const palette = selectedFrame === 'midnight'
+      ? { bg: '#202943', ink: '#fff8ef', accent: '#e98979' }
+      : selectedFrame === 'yellow'
+        ? { bg: '#f0dfad', ink: '#202943', accent: '#d87962' }
+        : { bg: '#f4d9cf', ink: '#202943', accent: '#d87962' }
+    ctx.fillStyle = palette.bg
+    ctx.fillRect(0, 0, width, canvas.height)
+    ctx.fillStyle = palette.ink
+    ctx.font = 'bold 34px Arial'
+    ctx.textAlign = 'center'
+    ctx.fillText('K L I K O R A', width / 2, padding + 34)
+    ctx.font = '18px Arial'
+    ctx.fillText('MAKE MOMENTS POP', width / 2, padding + 72)
+    for (let i = 0; i < photos.length; i++) {
+      const image = new Image()
+      image.src = photos[i]
+      await new Promise<void>(resolve => { image.onload = () => resolve(); image.onerror = () => resolve() })
+      const y = padding + 110 + i * (shotHeight + gap)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(padding, y, width - padding * 2, shotHeight)
+      if (image.complete && image.naturalWidth) {
+        const scale = Math.max((width - padding * 2) / image.width, shotHeight / image.height)
+        const sw = (width - padding * 2) / scale
+        const sh = shotHeight / scale
+        ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, padding, y, width - padding * 2, shotHeight)
+      }
+    }
+    ctx.fillStyle = palette.ink
+    ctx.font = 'bold 20px Arial'
+    ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 34)
+    const link = document.createElement('a')
+    link.download = 'klikora-photostrip.jpg'
+    link.href = canvas.toDataURL('image/jpeg', 0.94)
+    link.click()
+  }
+
+  const resetPhotos = () => {
+    setPhotos([])
+    setCountdown(0)
   }
 
   return (
@@ -103,7 +233,39 @@ function App() {
 
       <footer className="footer"><div className="container"><div className="footer-main"><div><Brand /><p>Make moments pop.<br />Simpan cerita, satu jepretan setiap kali.</p></div><div className="footer-links"><a href="#fitur">Fitur</a><a href="#cara-kerja">Cara kerja</a><a href="#template">Template</a><a href="#faq">FAQ</a></div><a className="back-top" href="#">Back to top ↑</a></div><div className="footer-bottom"><span>© 2026 KLIKORA STUDIO</span><span>MADE FOR YOUR MOMENTS <span className="coral-dot">✳</span></span></div></div></footer>
 
-      {notice && <div className="toast" role="status"><span className="toast-icon"><CircleHelp size={19} /></span><div><strong>Studio photobooth sedang disiapkan!</strong><p>Ini masih preview UI. Fitur kamera akan hadir di tahap berikutnya.</p></div><button aria-label="Tutup notifikasi" onClick={() => setNotice(false)}><X size={17} /></button></div>}
+      {studioOpen && <div className="studio-overlay" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+        <section className="studio-panel">
+          <header className="studio-header"><div><span className="eyebrow">KLIKORA PHOTO STUDIO</span><h2 id="studio-title">Let's make a <em>memory.</em></h2></div><button className="studio-close" onClick={closeStudio} aria-label="Tutup studio"><X /></button></header>
+          <div className="studio-layout">
+            <div className="studio-camera-column">
+              <div className={`camera-stage frame-${selectedFrame}`}>
+                {cameraActive ? <video ref={videoRef} autoPlay playsInline muted /> : <div className="camera-placeholder"><Camera size={42}/><strong>Your camera goes here</strong><span>Aktifkan kamera untuk mulai sesi foto</span></div>}
+                {cameraActive && <div className="camera-live-label"><span/> LIVE PREVIEW</div>}
+                {countdown > 0 && <div className="countdown-overlay">{countdown}</div>}
+                {cameraActive && <div className="camera-frame-label">KLIKORA ✳</div>}
+              </div>
+              {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
+              <div className="studio-controls">
+                {!cameraActive ? <button className="button button-primary" onClick={startCamera}><Camera size={17}/> Aktifkan kamera</button> : <button className="button button-dark" disabled={photos.length >= shotsNeeded || countdown > 0} onClick={() => setCountdown(3)}><Camera size={17}/> {countdown > 0 ? 'Bersiap...' : 'Ambil foto'}</button>}
+                {cameraActive && <button className="studio-text-button" onClick={stopCamera}>Matikan kamera</button>}
+              </div>
+              <p className="studio-privacy"><Check size={14}/> Foto diproses di browser perangkat ini. Tidak dikirim ke server.</p>
+            </div>
+            <aside className="studio-side">
+              <div className="studio-side-title"><strong>Pilih mood frame</strong><span>01 / STYLE</span></div>
+              <div className="frame-options">
+                <button className={selectedFrame === 'peach' ? 'selected' : ''} onClick={() => setSelectedFrame('peach')}><i className="frame-swatch swatch-peach"/>Peachy Day</button>
+                <button className={selectedFrame === 'midnight' ? 'selected' : ''} onClick={() => setSelectedFrame('midnight')}><i className="frame-swatch swatch-midnight"/>Midnight Pop</button>
+                <button className={selectedFrame === 'yellow' ? 'selected' : ''} onClick={() => setSelectedFrame('yellow')}><i className="frame-swatch swatch-yellow"/>Sunday Club</button>
+              </div>
+              <div className="studio-side-title shot-heading"><strong>Your photo strip</strong><span>{String(photos.length).padStart(2,'0')} / 03</span></div>
+              <div className="shot-list">{[0,1,2].map(index => <div className="shot-slot" key={index}>{photos[index] ? <img src={photos[index]} alt={`Hasil jepretan ${index+1}`}/> : <span>{String(index+1).padStart(2,'0')}</span>}</div>)}</div>
+              <div className="studio-result-actions"><button className="button button-dark" disabled={photos.length === 0} onClick={downloadStrip}><Download size={16}/> Unduh photostrip</button><button className="studio-reset" disabled={photos.length === 0} onClick={resetPhotos}><RotateCcw size={15}/> Ulangi sesi</button></div>
+              <p className="studio-hint">Ambil 3 foto untuk membuat photostrip. Kamu bisa mengganti frame kapan saja.</p>
+            </aside>
+          </div>
+        </section>
+      </div>}
     </main>
   )
 }
