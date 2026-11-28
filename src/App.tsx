@@ -34,12 +34,16 @@ function App() {
   const [selectedFrame, setSelectedFrame] = useState('peach')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const cameraRequestRef = useRef(0)
   const shotsNeeded = 3
+  const [cameraLoading, setCameraLoading] = useState(false)
 
   const stopCamera = () => {
+    cameraRequestRef.current += 1
     streamRef.current?.getTracks().forEach(track => track.stop())
     streamRef.current = null
     setCameraActive(false)
+    setCameraLoading(false)
   }
 
   const closeStudio = () => {
@@ -54,23 +58,31 @@ function App() {
   }
 
   const startCamera = async () => {
+    if (cameraLoading || cameraActive) return
     setCameraError('')
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError('Browser ini belum mendukung akses kamera. Coba gunakan Chrome terbaru melalui HTTPS.')
       return
     }
+    const requestId = ++cameraRequestRef.current
+    setCameraLoading(true)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
       })
-      streamRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play()
+      // The user may close the studio while the browser permission prompt is open.
+      if (requestId !== cameraRequestRef.current || !videoRef.current) {
+        stream.getTracks().forEach(track => track.stop())
+        return
       }
-      setCameraActive(true)
+      streamRef.current = stream
+      videoRef.current.srcObject = stream
+      await videoRef.current.play()
+      if (requestId === cameraRequestRef.current) setCameraActive(true)
+      else stream.getTracks().forEach(track => track.stop())
     } catch (error) {
+      if (requestId !== cameraRequestRef.current) return
       streamRef.current?.getTracks().forEach(track => track.stop())
       streamRef.current = null
       setCameraActive(false)
@@ -80,6 +92,8 @@ function App() {
         : name === 'NotFoundError'
           ? 'Kamera tidak ditemukan pada perangkat ini.'
           : 'Kamera belum dapat dibuka. Pastikan kamera tidak sedang digunakan aplikasi lain.')
+    } finally {
+      if (requestId === cameraRequestRef.current) setCameraLoading(false)
     }
   }
 
@@ -309,7 +323,7 @@ function App() {
               </div>
               {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
               <div className="studio-controls">
-                {!cameraActive ? <button className="button button-primary" onClick={startCamera}><Camera size={17}/> Aktifkan kamera</button> : <button className="button button-dark" disabled={photos.length >= shotsNeeded || countdown > 0} onClick={() => beginCapture()}><Camera size={17}/> {countdown > 0 ? 'Bersiap...' : 'Ambil foto'}</button>}
+                {!cameraActive ? <button className="button button-primary" disabled={cameraLoading} onClick={startCamera}><Camera size={17}/> {cameraLoading ? 'Menghubungkan kamera...' : 'Aktifkan kamera'}</button> : <button className="button button-dark" disabled={photos.length >= shotsNeeded || countdown > 0} onClick={() => beginCapture()}><Camera size={17}/> {countdown > 0 ? 'Bersiap...' : 'Ambil foto'}</button>}
                 {cameraActive && <button className="studio-text-button" onClick={stopCamera}>Matikan kamera</button>}
               </div>
               <p className="studio-privacy"><Check size={14}/> Foto diproses di browser perangkat ini. Tidak dikirim ke server.</p>
