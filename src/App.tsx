@@ -29,6 +29,8 @@ function App() {
   const [cameraError, setCameraError] = useState('')
   const [photos, setPhotos] = useState<string[]>([])
   const [countdown, setCountdown] = useState(0)
+  const [retakeIndex, setRetakeIndex] = useState<number | null>(null)
+  const [stripLayout, setStripLayout] = useState<'classic' | 'grid'>('classic')
   const [selectedFrame, setSelectedFrame] = useState('peach')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -69,6 +71,9 @@ function App() {
       }
       setCameraActive(true)
     } catch (error) {
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+      setCameraActive(false)
       const name = error instanceof Error ? error.name : ''
       setCameraError(name === 'NotAllowedError'
         ? 'Izin kamera belum diberikan. Izinkan akses kamera melalui pengaturan situs di browser.'
@@ -89,7 +94,13 @@ function App() {
     context.translate(canvas.width, 0)
     context.scale(-1, 1)
     context.drawImage(video, 0, 0, canvas.width, canvas.height)
-    setPhotos(current => [...current, canvas.toDataURL('image/jpeg', 0.92)].slice(0, shotsNeeded))
+    const captured = canvas.toDataURL('image/jpeg', 0.94)
+    if (retakeIndex !== null) {
+      setPhotos(current => current.map((photo, index) => index === retakeIndex ? captured : photo))
+      setRetakeIndex(null)
+    } else {
+      setPhotos(current => [...current, captured].slice(0, shotsNeeded))
+    }
   }
 
   useEffect(() => {
@@ -103,7 +114,7 @@ function App() {
       }
     }, 1000)
     return () => window.clearTimeout(timer)
-  }, [countdown])
+  }, [countdown, retakeIndex])
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop())
@@ -113,52 +124,104 @@ function App() {
     if (photos.length === 0) return
     const canvas = document.createElement('canvas')
     const width = 900
-    const padding = 48
-    const gap = 22
-    const shotHeight = 570
-    canvas.width = width
-    canvas.height = padding * 2 + 110 + photos.length * shotHeight + (photos.length - 1) * gap + 90
+    const padding = 42
+    const gap = 20
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const palette = selectedFrame === 'midnight'
-      ? { bg: '#202943', ink: '#fff8ef', accent: '#e98979' }
+      ? { bg: '#202943', ink: '#fff8ef', accent: '#e98979', card: '#fff8ef' }
       : selectedFrame === 'yellow'
-        ? { bg: '#f0dfad', ink: '#202943', accent: '#d87962' }
-        : { bg: '#f4d9cf', ink: '#202943', accent: '#d87962' }
-    ctx.fillStyle = palette.bg
-    ctx.fillRect(0, 0, width, canvas.height)
-    ctx.fillStyle = palette.ink
-    ctx.font = 'bold 34px Arial'
-    ctx.textAlign = 'center'
-    ctx.fillText('K L I K O R A', width / 2, padding + 34)
-    ctx.font = '18px Arial'
-    ctx.fillText('MAKE MOMENTS POP', width / 2, padding + 72)
-    for (let i = 0; i < photos.length; i++) {
+        ? { bg: '#f0dfad', ink: '#202943', accent: '#d87962', card: '#fffaf0' }
+        : { bg: '#f4d9cf', ink: '#202943', accent: '#d87962', card: '#fffaf7' }
+
+    const images = await Promise.all(photos.map(src => new Promise<HTMLImageElement | null>(resolve => {
       const image = new Image()
-      image.src = photos[i]
-      await new Promise<void>(resolve => { image.onload = () => resolve(); image.onerror = () => resolve() })
-      const y = padding + 110 + i * (shotHeight + gap)
-      ctx.fillStyle = '#ffffff'
-      ctx.fillRect(padding, y, width - padding * 2, shotHeight)
-      if (image.complete && image.naturalWidth) {
-        const scale = Math.max((width - padding * 2) / image.width, shotHeight / image.height)
-        const sw = (width - padding * 2) / scale
-        const sh = shotHeight / scale
-        ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, padding, y, width - padding * 2, shotHeight)
-      }
+      image.onload = () => resolve(image)
+      image.onerror = () => resolve(null)
+      image.src = src
+    })))
+
+    const drawCover = (image: HTMLImageElement, x: number, y: number, w: number, h: number) => {
+      const scale = Math.max(w / image.width, h / image.height)
+      const sw = w / scale
+      const sh = h / scale
+      ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h)
     }
-    ctx.fillStyle = palette.ink
-    ctx.font = 'bold 20px Arial'
-    ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 34)
+
+    if (stripLayout === 'classic') {
+      const shotHeight = 570
+      canvas.width = width
+      canvas.height = padding * 2 + 110 + photos.length * shotHeight + (photos.length - 1) * gap + 90
+      ctx.fillStyle = palette.bg
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.fillStyle = palette.ink
+      ctx.textAlign = 'center'
+      ctx.font = 'bold 34px Arial'
+      ctx.fillText('K L I K O R A', width / 2, padding + 34)
+      ctx.font = '18px Arial'
+      ctx.fillText('MAKE MOMENTS POP', width / 2, padding + 72)
+      images.forEach((image, index) => {
+        const y = padding + 110 + index * (shotHeight + gap)
+        ctx.fillStyle = palette.card
+        ctx.fillRect(padding, y, width - padding * 2, shotHeight)
+        if (image) drawCover(image, padding, y, width - padding * 2, shotHeight)
+      })
+      ctx.fillStyle = palette.ink
+      ctx.font = 'bold 20px Arial'
+      ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 34)
+    } else {
+      const cellWidth = (width - padding * 2 - gap) / 2
+      const cellHeight = 350
+      const top = 155
+      canvas.width = width
+      canvas.height = top + cellHeight * 2 + gap + 100
+      ctx.fillStyle = palette.bg
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.fillStyle = palette.ink
+      ctx.textAlign = 'center'
+      ctx.font = 'bold 34px Arial'
+      ctx.fillText('K L I K O R A', width / 2, 58)
+      ctx.font = '18px Arial'
+      ctx.fillText('MAKE MOMENTS POP', width / 2, 96)
+      for (let index = 0; index < 4; index++) {
+        const x = padding + (index % 2) * (cellWidth + gap)
+        const y = top + Math.floor(index / 2) * (cellHeight + gap)
+        ctx.fillStyle = palette.card
+        ctx.fillRect(x, y, cellWidth, cellHeight)
+        if (images[index]) {
+          drawCover(images[index]!, x, y, cellWidth, cellHeight)
+        } else if (index === 3) {
+          ctx.fillStyle = palette.accent
+          ctx.font = 'bold 54px Arial'
+          ctx.fillText('✳', x + cellWidth / 2, y + 145)
+          ctx.fillStyle = palette.ink
+          ctx.font = 'bold 22px Arial'
+          ctx.fillText('GOOD TIMES', x + cellWidth / 2, y + 205)
+          ctx.font = '15px Arial'
+          ctx.fillText('KLIKORA STUDIO', x + cellWidth / 2, y + 238)
+        }
+      }
+      ctx.fillStyle = palette.ink
+      ctx.font = 'bold 20px Arial'
+      ctx.fillText('A LITTLE MOMENT TO KEEP  ✳  2026', width / 2, canvas.height - 35)
+    }
+
     const link = document.createElement('a')
     link.download = 'klikora-photostrip.jpg'
-    link.href = canvas.toDataURL('image/jpeg', 0.94)
+    link.href = canvas.toDataURL('image/jpeg', 0.96)
     link.click()
   }
 
   const resetPhotos = () => {
     setPhotos([])
     setCountdown(0)
+    setRetakeIndex(null)
+  }
+
+  const beginCapture = (index: number | null = null) => {
+    if (!cameraActive || countdown > 0) return
+    setRetakeIndex(index)
+    setCountdown(3)
   }
 
   return (
@@ -246,7 +309,7 @@ function App() {
               </div>
               {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
               <div className="studio-controls">
-                {!cameraActive ? <button className="button button-primary" onClick={startCamera}><Camera size={17}/> Aktifkan kamera</button> : <button className="button button-dark" disabled={photos.length >= shotsNeeded || countdown > 0} onClick={() => setCountdown(3)}><Camera size={17}/> {countdown > 0 ? 'Bersiap...' : 'Ambil foto'}</button>}
+                {!cameraActive ? <button className="button button-primary" onClick={startCamera}><Camera size={17}/> Aktifkan kamera</button> : <button className="button button-dark" disabled={photos.length >= shotsNeeded || countdown > 0} onClick={() => beginCapture()}><Camera size={17}/> {countdown > 0 ? 'Bersiap...' : 'Ambil foto'}</button>}
                 {cameraActive && <button className="studio-text-button" onClick={stopCamera}>Matikan kamera</button>}
               </div>
               <p className="studio-privacy"><Check size={14}/> Foto diproses di browser perangkat ini. Tidak dikirim ke server.</p>
@@ -259,9 +322,13 @@ function App() {
                 <button className={selectedFrame === 'yellow' ? 'selected' : ''} onClick={() => setSelectedFrame('yellow')}><i className="frame-swatch swatch-yellow"/>Sunday Club</button>
               </div>
               <div className="studio-side-title shot-heading"><strong>Your photo strip</strong><span>{String(photos.length).padStart(2,'0')} / 03</span></div>
-              <div className="shot-list">{[0,1,2].map(index => <div className="shot-slot" key={index}>{photos[index] ? <img src={photos[index]} alt={`Hasil jepretan ${index+1}`}/> : <span>{String(index+1).padStart(2,'0')}</span>}</div>)}</div>
+              <div className="layout-options" aria-label="Pilih layout hasil foto">
+                <button className={stripLayout === 'classic' ? 'selected' : ''} onClick={() => setStripLayout('classic')}>Classic strip</button>
+                <button className={stripLayout === 'grid' ? 'selected' : ''} onClick={() => setStripLayout('grid')}>2 × 2 grid</button>
+              </div>
+              <div className="shot-list">{[0,1,2].map(index => <div className="shot-slot" key={index}>{photos[index] ? <><img src={photos[index]} alt={`Hasil jepretan ${index+1}`}/><button className="retake-shot" disabled={!cameraActive || countdown > 0} onClick={() => beginCapture(index)} aria-label={`Ambil ulang foto ${index+1}`}>↻</button></> : <span>{String(index+1).padStart(2,'0')}</span>}</div>)}</div>
               <div className="studio-result-actions"><button className="button button-dark" disabled={photos.length === 0} onClick={downloadStrip}><Download size={16}/> Unduh photostrip</button><button className="studio-reset" disabled={photos.length === 0} onClick={resetPhotos}><RotateCcw size={15}/> Ulangi sesi</button></div>
-              <p className="studio-hint">Ambil 3 foto untuk membuat photostrip. Kamu bisa mengganti frame kapan saja.</p>
+              <p className="studio-hint">Ambil 3 foto. Tekan ikon ↻ pada foto untuk mengambil ulang tanpa mengulang seluruh sesi.</p>
             </aside>
           </div>
         </section>
