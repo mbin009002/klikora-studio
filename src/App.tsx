@@ -159,6 +159,10 @@ function App() {
       image.src = src
     })))
 
+    const photoAspect = images.find((image): image is HTMLImageElement => image !== null)?.width
+      ? (images.find((image): image is HTMLImageElement => image !== null)!.width / images.find((image): image is HTMLImageElement => image !== null)!.height)
+      : 16 / 9
+
     const drawPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
       ctx.fillStyle = palette.paper
       ctx.fillRect(x, y, w, h)
@@ -265,7 +269,8 @@ function App() {
     const headerHeight = 190
     const footerHeight = 100
     if (stripLayout === 'classic') {
-      const cardHeight = 510
+      const cardWidth = width - margin * 2 - 8
+      const cardHeight = Math.ceil((cardWidth - 58) / photoAspect) + 126
       canvas.width = width
       canvas.height = headerHeight + photos.length * cardHeight + (photos.length - 1) * gap + footerHeight
       ctx.fillStyle = palette.bg
@@ -278,7 +283,7 @@ function App() {
       drawFooter(canvas.height - footerHeight)
     } else {
       const cellWidth = (width - margin * 2 - gap) / 2 - 8
-      const cellHeight = 430
+      const cellHeight = Math.ceil((cellWidth - 58) / photoAspect) + 126
       canvas.width = width
       canvas.height = headerHeight + cellHeight * 2 + gap + footerHeight
       ctx.fillStyle = palette.bg
