@@ -174,26 +174,24 @@ function App() {
     const panelW = width - margin * 2
     const photoX = margin + 8
     const photoW = panelW - 16
-    const photoH = Math.round(photoW * 1.25)
-    const panelH = photoH + 48
+    const photoHeights = images.map(image => image
+      ? Math.round(photoW * image.height / image.width)
+      : Math.round(photoW * 0.75))
+    const panelHeights = photoHeights.map(height => height + 48)
     const displayFont = (size: number) => '400 ' + size + 'px "' + theme.display + '"'
     const supportFont = (size: number) => '700 ' + size + 'px "' + theme.support + '"'
 
+    // Fit the complete source photo inside its print area. Never crop faces to fill a frame.
     const drawFullPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
       if (!image) return
-      const coverScale = Math.max(w / image.width, h / image.height)
-      const sourceW = w / coverScale
-      const sourceH = h / coverScale
-      const sourceX = (image.width - sourceW) / 2
-      const sourceY = Math.max(0, (image.height - sourceH) * 0.42)
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(x, y, w, h)
-      ctx.clip()
-      ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, x, y, w, h)
-      ctx.restore()
+      const scale = Math.min(w / image.width, h / image.height)
+      const drawW = image.width * scale
+      const drawH = image.height * scale
+      const drawX = x + (w - drawW) / 2
+      const drawY = y + (h - drawH) / 2
+      ctx.drawImage(image, drawX, drawY, drawW, drawH)
     }
 
     const drawHeader = () => {
@@ -228,15 +226,15 @@ function App() {
       }
     }
 
-    const drawPanel = (image: HTMLImageElement | null, index: number, y: number) => {
+    const drawPanel = (image: HTMLImageElement | null, index: number, y: number, photoH: number) => {
       const x = margin
+      const panelH = photoH + 48
       ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, panelW, panelH)
       ctx.fillStyle = theme.pop
       ctx.fillRect(x, y, panelW, 7)
       ctx.fillStyle = theme.ink
-      ctx.fillRect(x, y + 7, 8, photoH + 34)
-      ctx.fillRect(x + panelW - 8, y + 7, 8, photoH + 34)
+      ctx.fillRect(x, y + 7, panelW, 5)
       drawFullPhoto(image, photoX, y + 14, photoW, photoH)
       ctx.fillStyle = theme.paper
       ctx.fillRect(photoX, y + 14 + photoH, photoW, 20)
@@ -285,21 +283,31 @@ function App() {
 
     if (stripLayout === 'classic') {
       canvas.width = width
-      canvas.height = headerH + photos.length * panelH + (photos.length - 1) * gap + footerH
+      canvas.height = headerH + panelHeights.reduce((total, height) => total + height, 0) + Math.max(0, photos.length - 1) * gap + footerH
       ctx.fillStyle = theme.bg
       ctx.fillRect(0, 0, width, canvas.height)
       drawHeader()
-      photos.forEach((_, index) => drawPanel(images[index], index, headerH + index * (panelH + gap)))
+      let panelY = headerH
+      photos.forEach((_, index) => {
+        drawPanel(images[index], index, panelY, photoHeights[index])
+        panelY += panelHeights[index] + gap
+      })
       drawFooter(canvas.height - footerH)
     } else {
       const gridHeader = 132
       const gridFooter = 104
       const gridGap = 18
       const cellW = Math.floor((width - margin * 2 - gridGap) / 2)
-      const cellH = 520
-      const cardH = cellH + 56
+      const cellPhotoW = cellW - 20
+      const cellPhotoHeights = images.map(image => image
+        ? Math.round(cellPhotoW * image.height / image.width)
+        : 180)
+      const rowCardHeights = [
+        Math.max(cellPhotoHeights[0] ?? 180, cellPhotoHeights[1] ?? 180) + 56,
+        Math.max(cellPhotoHeights[2] ?? 180, 180) + 56,
+      ]
       canvas.width = width
-      canvas.height = gridHeader + cardH * 2 + gridGap + gridFooter
+      canvas.height = gridHeader + rowCardHeights[0] + gridGap + rowCardHeights[1] + gridFooter
       ctx.fillStyle = theme.bg
       ctx.fillRect(0, 0, width, canvas.height)
       ctx.fillStyle = theme.ink
@@ -308,12 +316,15 @@ function App() {
       ctx.font = displayFont(38)
       ctx.fillText(theme.note, margin, 91)
       for (let index = 0; index < 4; index++) {
+        const row = Math.floor(index / 2)
+        const cardH = rowCardHeights[row]
         const x = margin + (index % 2) * (cellW + gridGap)
-        const y = gridHeader + Math.floor(index / 2) * (cardH + gridGap)
+        const y = gridHeader + (row === 0 ? 0 : rowCardHeights[0] + gridGap)
         ctx.fillStyle = theme.paper
         ctx.fillRect(x, y, cellW, cardH)
         if (index < images.length) {
-          drawFullPhoto(images[index], x + 10, y + 10, cellW - 20, cellH)
+          const imageH = cellPhotoHeights[index]
+          drawFullPhoto(images[index], x + 10, y + 10, cellPhotoW, imageH)
           ctx.fillStyle = theme.ink
           ctx.font = supportFont(14)
           ctx.fillText('CUT 0' + (index + 1), x + 14, y + cardH - 12)
