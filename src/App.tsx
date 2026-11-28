@@ -190,11 +190,11 @@ function App() {
       ctx.arc(width - 110, 70, 74, 0, Math.PI * 2)
       ctx.fill()
       ctx.fillStyle = theme.ink
-      ctx.font = '900 34px "Bebas Neue"
+      ctx.font = '900 34px "Bebas Neue'
       ctx.textAlign = 'left'
       ctx.fillText('KLIKORA', margin, 62)
       ctx.fillStyle = theme.paper
-      ctx.font = '900 76px "Bebas Neue"
+      ctx.font = '900 76px "Bebas Neue'
       ctx.fillText(theme.title, margin - 3, 158)
       ctx.fillStyle = theme.ink
       ctx.font = '800 24px "Plus Jakarta Sans"'
@@ -205,7 +205,7 @@ function App() {
       ctx.fillRect(margin + 190, 236, 70, 9)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 20px "Bebas Neue"
+      ctx.font = '900 20px "Bebas Neue'
       ctx.fillText(selectedFrame === 'afterglow' ? '02 / WARM EDITION' : selectedFrame === 'studio' ? '03 / STUDIO EDITION' : '01 / COLOR EDITION', width - margin, height - 32)
     }
 
@@ -216,14 +216,14 @@ function App() {
       ctx.fillRect(0, y, width, 14)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 48px "Bebas Neue"
+      ctx.font = '900 48px "Bebas Neue'
       ctx.fillText('KEEP THIS FEELING.', margin, y + 92)
       ctx.fillStyle = theme.accent
       ctx.font = '800 24px "Plus Jakarta Sans"'
       ctx.fillText('MADE WITH KLIKORA PHOTO CLUB', margin + 2, y + 140)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 24px "Bebas Neue"
+      ctx.font = '900 24px "Bebas Neue'
       ctx.fillText('KLIKORA  ©  2026', width - margin, y + 92)
       ctx.fillStyle = theme.bg
       ctx.beginPath()
@@ -245,7 +245,7 @@ function App() {
         ctx.fillStyle = theme.accent
         ctx.fillRect(margin, y + 18, 12, 74)
         ctx.fillStyle = theme.ink
-        ctx.font = '900 25px "Bebas Neue"
+        ctx.font = '900 25px "Bebas Neue'
         ctx.textAlign = 'right'
         ctx.fillText('0' + (index + 1), width - margin - 22, y + 48)
       })
@@ -275,7 +275,7 @@ function App() {
           ctx.fill()
           ctx.fillStyle = theme.paper
           ctx.textAlign = 'left'
-          ctx.font = '900 40px "Bebas Neue"
+          ctx.font = '900 40px "Bebas Neue'
           ctx.fillText('YOUR', x + 32, y + 120)
           ctx.fillText('MOMENT', x + 32, y + 172)
           ctx.fillText('GOES HERE.', x + 32, y + 224)
