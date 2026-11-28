@@ -145,15 +145,17 @@ function App() {
     if (!ctx) return
 
     const theme = selectedFrame === 'afterglow'
-      ? { bg: '#F5A8A0', ink: '#39243A', accent: '#F9D96B', paper: '#FFF7F0', title: 'GOLDEN HOUR', sub: 'A LITTLE MOMENT, FOREVER' }
+      ? { bg: '#F5A8A0', ink: '#39243A', accent: '#F9D96B', paper: '#FFF7F0', title: 'Golden Hour', sub: 'A LITTLE MOMENT, FOREVER', display: 'Pacifico', support: 'Nunito', edition: 'WARM EDITION', sticker: '#E96F79' }
       : selectedFrame === 'studio'
-        ? { bg: '#B7A8EA', ink: '#25234C', accent: '#D9F15A', paper: '#F8F5FF', title: 'IN THE FRAME', sub: 'YOUR LOOK. YOUR STORY.' }
-        : { bg: '#3448D7', ink: '#171D4B', accent: '#DDF36A', paper: '#F7F5EE', title: 'GOOD TIMES', sub: 'NO RULES. JUST YOU.' }
+        ? { bg: '#B7A8EA', ink: '#25234C', accent: '#D9F15A', paper: '#F8F5FF', title: 'In The Frame', sub: 'YOUR LOOK. YOUR STORY.', display: 'Lilita One', support: 'Nunito', edition: 'STUDIO EDITION', sticker: '#F48DB5' }
+        : { bg: '#3448D7', ink: '#171D4B', accent: '#DDF36A', paper: '#F7F5EE', title: 'GOOD TIMES', sub: 'NO RULES. JUST YOU.', display: 'Bungee', support: 'DM Sans', edition: 'COLOR EDITION', sticker: '#FF8C78' }
 
-    // Wait for the brand typefaces before drawing text into the exported JPEG.
     await Promise.all([
-      document.fonts.load('400 76px "Bebas Neue"'),
-      document.fonts.load('800 24px "Plus Jakarta Sans"'),
+      document.fonts.load('400 76px "Bungee"'),
+      document.fonts.load('400 76px "Pacifico"'),
+      document.fonts.load('400 76px "Lilita One"'),
+      document.fonts.load('800 24px "Nunito"'),
+      document.fonts.load('800 24px "DM Sans"'),
     ])
     await document.fonts.ready
 
@@ -165,21 +167,33 @@ function App() {
     })))
     const validImage = images.find((image): image is HTMLImageElement => image !== null)
     const aspect = validImage ? validImage.width / validImage.height : 9 / 16
-    const margin = 48
-    const gap = 22
-    const photoWidth = width - margin * 2
+    const outer = 30
+    const framePad = 24
+    const gap = 24
+    const photoWidth = width - outer * 2 - framePad * 2
     const photoHeight = Math.round(photoWidth / aspect)
+    const displayFont = (weight: number, size: number) => weight + ' ' + size + 'px "' + theme.display + '"'
+    const supportFont = (weight: number, size: number) => weight + ' ' + size + 'px "' + theme.support + '"'
 
-    const drawPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number) => {
-      ctx.fillStyle = '#FFFFFF'
-      ctx.fillRect(x - 8, y - 8, w + 16, h + 16)
-      ctx.fillStyle = '#E9E5E0'
+    const drawPhoto = (image: HTMLImageElement | null, x: number, y: number, w: number, h: number, index: number) => {
+      ctx.fillStyle = theme.bg
+      ctx.fillRect(x - framePad, y - framePad, w + framePad * 2, h + framePad * 2)
+      ctx.fillStyle = theme.accent
+      ctx.fillRect(x - framePad, y - framePad, w + framePad * 2, 16)
+      ctx.fillStyle = theme.sticker
+      ctx.fillRect(x - framePad, y + h + framePad - 14, 92, 14)
+      ctx.fillStyle = theme.paper
       ctx.fillRect(x, y, w, h)
-      if (!image) return
-      const scale = Math.min(w / image.width, h / image.height)
-      const dw = image.width * scale
-      const dh = image.height * scale
-      ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+      if (image) {
+        const scale = Math.min(w / image.width, h / image.height)
+        const dw = image.width * scale
+        const dh = image.height * scale
+        ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+      }
+      ctx.fillStyle = theme.ink
+      ctx.textAlign = 'right'
+      ctx.font = displayFont(400, 24)
+      ctx.fillText('0' + (index + 1), x + w + framePad - 12, y + h + framePad - 19)
     }
 
     const drawBrandHeader = (height: number) => {
@@ -187,100 +201,96 @@ function App() {
       ctx.fillRect(0, 0, width, height)
       ctx.fillStyle = theme.accent
       ctx.beginPath()
-      ctx.arc(width - 110, 70, 74, 0, Math.PI * 2)
+      ctx.arc(width - 116, 74, 78, 0, Math.PI * 2)
       ctx.fill()
       ctx.fillStyle = theme.ink
-      ctx.font = '900 34px "Bebas Neue'
+      ctx.font = displayFont(400, 38)
       ctx.textAlign = 'left'
-      ctx.fillText('KLIKORA', margin, 62)
+      ctx.fillText('KLIKORA', outer, 58)
       ctx.fillStyle = theme.paper
-      ctx.font = '900 76px "Bebas Neue'
-      ctx.fillText(theme.title, margin - 3, 158)
+      ctx.font = displayFont(400, 84)
+      ctx.fillText(theme.title, outer - 3, 154)
       ctx.fillStyle = theme.ink
-      ctx.font = '800 24px "Plus Jakarta Sans"'
-      ctx.fillText(theme.sub, margin + 3, 204)
+      ctx.font = supportFont(800, 24)
+      ctx.fillText(theme.sub, outer + 3, 204)
       ctx.fillStyle = theme.paper
-      ctx.fillRect(margin, 236, 180, 9)
+      ctx.fillRect(outer, 236, 190, 10)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(margin + 190, 236, 70, 9)
+      ctx.fillRect(outer + 202, 236, 82, 10)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 20px "Bebas Neue'
-      ctx.fillText(selectedFrame === 'afterglow' ? '02 / WARM EDITION' : selectedFrame === 'studio' ? '03 / STUDIO EDITION' : '01 / COLOR EDITION', width - margin, height - 32)
+      ctx.font = displayFont(400, 24)
+      ctx.fillText('0' + (selectedFrame === 'afterglow' ? '2' : selectedFrame === 'studio' ? '3' : '1') + ' / ' + theme.edition, width - outer, height - 30)
     }
 
     const drawFooter = (y: number, height: number) => {
       ctx.fillStyle = theme.ink
       ctx.fillRect(0, y, width, height)
       ctx.fillStyle = theme.accent
-      ctx.fillRect(0, y, width, 14)
+      ctx.fillRect(0, y, width, 16)
       ctx.textAlign = 'left'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 48px "Bebas Neue'
-      ctx.fillText('KEEP THIS FEELING.', margin, y + 92)
+      ctx.font = displayFont(400, 52)
+      ctx.fillText('KEEP THIS FEELING.', outer, y + 88)
       ctx.fillStyle = theme.accent
-      ctx.font = '800 24px "Plus Jakarta Sans"'
-      ctx.fillText('MADE WITH KLIKORA PHOTO CLUB', margin + 2, y + 140)
+      ctx.font = supportFont(800, 24)
+      ctx.fillText('MADE WITH KLIKORA PHOTO CLUB', outer + 2, y + 138)
       ctx.textAlign = 'right'
       ctx.fillStyle = theme.paper
-      ctx.font = '900 24px "Bebas Neue'
-      ctx.fillText('KLIKORA  ©  2026', width - margin, y + 92)
-      ctx.fillStyle = theme.bg
+      ctx.font = displayFont(400, 28)
+      ctx.fillText('KLIKORA  ©  2026', width - outer, y + 90)
+      ctx.fillStyle = theme.sticker
       ctx.beginPath()
-      ctx.arc(width - margin - 22, y + 148, 22, 0, Math.PI * 2)
+      ctx.arc(width - outer - 26, y + 148, 24, 0, Math.PI * 2)
       ctx.fill()
     }
 
     if (stripLayout === 'classic') {
       const header = 270
-      const footer = 205
+      const footer = 190
+      const framedHeight = photoHeight + framePad * 2
       canvas.width = width
-      canvas.height = header + photos.length * (photoHeight + gap) - gap + footer
+      canvas.height = header + photos.length * framedHeight + (photos.length - 1) * gap + footer
       ctx.fillStyle = theme.paper
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       drawBrandHeader(header)
       photos.forEach((_, index) => {
-        const y = header + index * (photoHeight + gap)
-        drawPhoto(images[index], margin, y, photoWidth, photoHeight)
-        ctx.fillStyle = theme.accent
-        ctx.fillRect(margin, y + 18, 12, 74)
-        ctx.fillStyle = theme.ink
-        ctx.font = '900 25px "Bebas Neue'
-        ctx.textAlign = 'right'
-        ctx.fillText('0' + (index + 1), width - margin - 22, y + 48)
+        const y = header + index * (framedHeight + gap) + framePad
+        drawPhoto(images[index], outer + framePad, y, photoWidth, photoHeight, index)
       })
       drawFooter(canvas.height - footer, footer)
     } else {
-      const gridGap = 26
-      const cellWidth = Math.floor((width - margin * 2 - gridGap) / 2)
+      const gridGap = 30
+      const cellWidth = Math.floor((width - outer * 2 - gridGap - framePad * 4) / 2)
       const cellHeight = Math.round(cellWidth / aspect)
+      const framedHeight = cellHeight + framePad * 2
       const header = 270
-      const footer = 205
+      const footer = 190
       canvas.width = width
-      canvas.height = header + cellHeight * 2 + gridGap + footer
+      canvas.height = header + framedHeight * 2 + gridGap + footer
       ctx.fillStyle = theme.paper
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       drawBrandHeader(header)
       for (let index = 0; index < 4; index++) {
-        const x = margin + (index % 2) * (cellWidth + gridGap)
-        const y = header + Math.floor(index / 2) * (cellHeight + gridGap)
+        const x = outer + framePad + (index % 2) * (cellWidth + gridGap + framePad * 2)
+        const y = header + framePad + Math.floor(index / 2) * (framedHeight + gridGap)
         if (index < images.length) {
-          drawPhoto(images[index], x, y, cellWidth, cellHeight)
+          drawPhoto(images[index], x, y, cellWidth, cellHeight, index)
         } else {
           ctx.fillStyle = theme.bg
-          ctx.fillRect(x, y, cellWidth, cellHeight)
+          ctx.fillRect(x - framePad, y - framePad, cellWidth + framePad * 2, cellHeight + framePad * 2)
           ctx.fillStyle = theme.accent
           ctx.beginPath()
-          ctx.arc(x + cellWidth - 58, y + 58, 32, 0, Math.PI * 2)
+          ctx.arc(x + cellWidth - 50, y + 54, 34, 0, Math.PI * 2)
           ctx.fill()
           ctx.fillStyle = theme.paper
           ctx.textAlign = 'left'
-          ctx.font = '900 40px "Bebas Neue'
-          ctx.fillText('YOUR', x + 32, y + 120)
-          ctx.fillText('MOMENT', x + 32, y + 172)
-          ctx.fillText('GOES HERE.', x + 32, y + 224)
-          ctx.font = '800 19px "Plus Jakarta Sans"'
-          ctx.fillText('KLIKORA PHOTO CLUB', x + 32, y + cellHeight - 36)
+          ctx.font = displayFont(400, 46)
+          ctx.fillText('YOUR', x + 26, y + 126)
+          ctx.fillText('MOMENT', x + 26, y + 184)
+          ctx.fillText('GOES HERE.', x + 26, y + 242)
+          ctx.font = supportFont(800, 20)
+          ctx.fillText('KLIKORA PHOTO CLUB', x + 26, y + cellHeight - 32)
         }
       }
       drawFooter(canvas.height - footer, footer)
